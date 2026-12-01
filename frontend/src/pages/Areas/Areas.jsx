@@ -1,14 +1,25 @@
-
 import { useState } from 'react';
 
+import { useAuth } from '../../auth/useAuth';
+import { notaInicial } from '../../auth/perfil';
+import PageHeader from '../../components/ui/PageHeader';
 import FormularioAreas from '../../components/FormularioAreas/FormularioAreas';
 import ResultadoAreas from '../../components/ResultadoAreas/ResultadoAreas';
 import { consultarAreas } from '../../services/api';
 
 function Areas() {
+  const { usuario } = useAuth();
   const [loading, setLoading] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState('');
+
+  const notasDoPerfil = {
+    nota_cn: notaInicial(usuario, 'cn'),
+    nota_ch: notaInicial(usuario, 'ch'),
+    nota_lc: notaInicial(usuario, 'lc'),
+    nota_mt: notaInicial(usuario, 'mt'),
+    nota_redacao: notaInicial(usuario, 'redacao'),
+  };
 
   async function handleConsultar(notas) {
     setLoading(true);
@@ -26,37 +37,25 @@ function Areas() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 md:px-8 md:py-14">
-      <header>
-        <p className="text-sm font-bold tracking-widest text-brand-600 dark:text-brand-400">
-          FILTRO 2
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
-          Nota × Área do Conhecimento
-        </h1>
-        <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-          Compare seu desempenho nas áreas do ENEM, identifique seus pontos
-          fortes e visualize como seus resultados se posicionam em relação à
-          distribuição nacional.
-        </p>
-      </header>
+    <div className="mx-auto max-w-5xl px-5 py-10 md:px-10 md:py-14">
+      <PageHeader
+        numero="02"
+        titulo="Nota × Área"
+        destaque="do Conhecimento"
+        descricao="Compare seu desempenho nas áreas do ENEM, identifique seus pontos fortes e visualize como seus resultados se posicionam em relação à distribuição nacional."
+      />
 
-      <section aria-labelledby="areas-form-title" className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-5 flex items-start gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-            01
-          </span>
-          <div>
-            <h2 id="areas-form-title" className="font-semibold text-slate-900 dark:text-white">
-              Informe suas notas
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Preencha os dados solicitados para gerar sua análise.
-            </p>
-          </div>
+      <section aria-labelledby="areas-form-title" className="mt-8 rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="mb-5">
+          <h2 id="areas-form-title" className="font-display text-2xl text-stone-900 dark:text-stone-50">
+            Informe suas notas
+          </h2>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Já trouxemos as do seu perfil — ajuste à vontade antes de analisar.
+          </p>
         </div>
 
-        <FormularioAreas onConsultar={handleConsultar} carregando={loading} />
+        <FormularioAreas onConsultar={handleConsultar} carregando={loading} valoresIniciais={notasDoPerfil} />
       </section>
 
       {erro && (
@@ -67,19 +66,17 @@ function Areas() {
       )}
 
       {resultado && (
-        <section aria-label="Resultado da análise por área" className="mt-10">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400">
-                ANÁLISE CONCLUÍDA
-              </p>
-              <h2 className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
-                Seu desempenho por área
-              </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Consulte os percentis, compare as áreas e observe a dispersão entre seus resultados.
-              </p>
-            </div>
+        <section aria-label="Resultado da análise por área" className="mt-12">
+          <div className="mb-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">
+              Análise concluída
+            </p>
+            <h2 className="mt-1 font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">
+              Seu desempenho por área
+            </h2>
+            <p className="text-sm text-stone-500 dark:text-stone-400">
+              Consulte os percentis, compare as áreas e observe a dispersão entre seus resultados.
+            </p>
           </div>
 
           <ResultadoAreas resultado={resultado} />

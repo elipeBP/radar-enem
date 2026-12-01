@@ -1,15 +1,18 @@
-
 import { useEffect, useState } from 'react';
 
+import { useAuth } from '../../auth/useAuth';
+import { anoInicial, notaInicial, ufInicial } from '../../auth/perfil';
+import PageHeader from '../../components/ui/PageHeader';
 import StatusBadge from '../../components/StatusBadge/statusBadge';
 import ResultadoGenero from '../../components/ResultadoGenero/ResultadoGenero';
 import FiltrosDashboard from '../../components/FiltrosDashboard/FiltrosDashboard';
 import { checkApiHealth, consultarGenero } from '../../services/api';
 
 function Genero() {
-  const [ano, setAno] = useState('2025');
-  const [estados, setEstados] = useState(['SC']);
-  const [notaMatematica, setNotaMatematica] = useState('');
+  const { usuario } = useAuth();
+  const [ano, setAno] = useState(() => anoInicial(usuario));
+  const [estados, setEstados] = useState(() => [ufInicial(usuario)]);
+  const [notaMatematica, setNotaMatematica] = useState(() => notaInicial(usuario, 'mt'));
 
   const [apiStatus, setApiStatus] = useState('checking');
   const [resultado, setResultado] = useState(null);
@@ -56,25 +59,15 @@ function Genero() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 md:px-8 md:py-14">
-      <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div>
-          <p className="text-sm font-bold tracking-widest text-brand-600 dark:text-brand-400">
-            FILTRO 3
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
-            Trilha de Gênero nas Exatas
-          </h1>
-          <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-            Percentil da sua nota de Matemática entre os participantes da(s)
-            UF(s) escolhida(s), ao lado da composição por gênero dos
-            inscritos — duas estatísticas independentes, sem correlação
-            entre nota e gênero.
-          </p>
-        </div>
-
+    <div className="mx-auto max-w-5xl px-5 py-10 md:px-10 md:py-14">
+      <PageHeader
+        numero="03"
+        titulo="Trilha de Gênero"
+        destaque="nas Exatas"
+        descricao="Percentil da sua nota de Matemática entre os participantes da(s) UF(s) escolhida(s), ao lado da composição por gênero dos inscritos — duas estatísticas independentes, sem correlação entre nota e gênero."
+      >
         <StatusBadge status={apiStatus} />
-      </header>
+      </PageHeader>
 
       <div className="mt-8">
         <FiltrosDashboard
@@ -91,10 +84,10 @@ function Genero() {
 
       <div className="mt-10">
         <div className="mb-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <h2 className="font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">
             Resultados da consulta
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-stone-500 dark:text-stone-400">
             Os indicadores abaixo são atualizados após uma consulta.
           </p>
         </div>

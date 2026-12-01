@@ -121,3 +121,92 @@ export function IconPin(props) {
     </Base>
   );
 }
+
+export function IconLogout(props) {
+  return (
+    <Base {...props}>
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+      <path d="M10 16l-4-4 4-4M6 12h10" />
+    </Base>
+  );
+}
+
+export function IconUser(props) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M4.5 20.5c.8-3.6 3.8-5.8 7.5-5.8s6.7 2.2 7.5 5.8" />
+    </Base>
+  );
+}
+
+export function IconEye(props) {
+  return (
+    <Base {...props}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </Base>
+  );
+}
+
+export function IconEyeOff(props) {
+  return (
+    <Base {...props}>
+      <path d="M3 3l18 18" />
+      <path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.2 4M6.3 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.2-1" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </Base>
+  );
+}
+
+export function IconArrowRight(props) {
+  return (
+    <Base {...props}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Base>
+  );
+}
+
+export function IconArrowUpRight(props) {
+  return (
+    <Base {...props}>
+      <path d="M7 17 17 7M8.5 7H17v8.5" />
+    </Base>
+  );
+}
+
+export function IconCamera(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.6-2.2h5.8L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z" />
+      <circle cx="12" cy="12.8" r="3.4" />
+    </Base>
+  );
+}
+
+export function IconCheck(props) {
+  return (
+    <Base {...props}>
+      <path d="M5 12.5 10 17.5 19 7" />
+    </Base>
+  );
+}
+
+export function IconTrash(props) {
+  return (
+    <Base {...props}>
+      <path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7" />
+    </Base>
+  );
+}
+
+export function IconRadar(props) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 12 18 6" />
+      <circle cx="12" cy="12" r="0.6" fill="currentColor" />
+    </Base>
+  );
+}

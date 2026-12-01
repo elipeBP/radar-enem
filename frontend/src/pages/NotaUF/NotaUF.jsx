@@ -1,6 +1,11 @@
-
 import { useState } from 'react';
+
+import { useAuth } from '../../auth/useAuth';
+import { notaInicial, ufInicial } from '../../auth/perfil';
+import PageHeader from '../../components/ui/PageHeader';
 import { consultarNotaUF } from '../../services/api';
+
+const CHAVE_PERFIL = { CN: 'cn', CH: 'ch', LC: 'lc', MT: 'mt', REDACAO: 'redacao' };
 
 const estadosBrasil = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
@@ -17,9 +22,9 @@ const areasEnem = [
 ];
 
 const campoClasses =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 ' +
-  'focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 ' +
-  'dark:border-slate-700 dark:bg-slate-800 dark:text-white';
+  'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 ' +
+  'focus:border-stone-900 focus:outline-none focus:ring-4 focus:ring-stone-900/5 dark:focus:border-stone-300 ' +
+  'dark:border-stone-700 dark:bg-stone-800 dark:text-stone-50';
 
 function formatarNumero(valor, casas = 2) {
   if (valor == null || !Number.isFinite(Number(valor))) {
@@ -29,9 +34,16 @@ function formatarNumero(valor, casas = 2) {
 }
 
 function NotaUF() {
-  const [estado, setEstado] = useState('SC');
+  const { usuario } = useAuth();
+  const [estado, setEstado] = useState(() => ufInicial(usuario));
   const [area, setArea] = useState('MT');
-  const [nota, setNota] = useState('');
+  const [nota, setNota] = useState(() => notaInicial(usuario, 'mt'));
+
+  function trocarArea(novaArea) {
+    setArea(novaArea);
+    const notaDoPerfil = notaInicial(usuario, CHAVE_PERFIL[novaArea]);
+    if (notaDoPerfil !== '') setNota(notaDoPerfil);
+  }
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
@@ -62,28 +74,22 @@ function NotaUF() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 md:px-8 md:py-14">
-      <header>
-        <p className="text-sm font-bold tracking-widest text-brand-600 dark:text-brand-400">
-          FILTRO 1
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
-          Nota × Estado
-        </h1>
-        <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-          Compare sua nota com os resultados de participantes da mesma
-          unidade federativa e área do ENEM.
-        </p>
-      </header>
+    <div className="mx-auto max-w-5xl px-5 py-10 md:px-10 md:py-14">
+      <PageHeader
+        numero="01"
+        titulo="Nota ×"
+        destaque="Estado"
+        descricao="Compare sua nota com os resultados de participantes da mesma unidade federativa e área do ENEM."
+      />
 
       <form
         onSubmit={handleConsultar}
-        className="mt-8 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm
+        className="mt-8 grid grid-cols-1 gap-4 rounded-[22px] border border-stone-900/10 bg-white/80 p-6
           sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_auto] lg:items-end
-          dark:border-slate-800 dark:bg-slate-900"
+          dark:border-white/10 dark:bg-white/[0.03]"
       >
         <div>
-          <label htmlFor="nota-uf-estado" className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <label htmlFor="nota-uf-estado" className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
             Estado (UF)
           </label>
           <select id="nota-uf-estado" className={campoClasses} value={estado} onChange={(e) => setEstado(e.target.value)}>
@@ -94,10 +100,10 @@ function NotaUF() {
         </div>
 
         <div>
-          <label htmlFor="nota-uf-area" className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <label htmlFor="nota-uf-area" className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
             Área do conhecimento
           </label>
-          <select id="nota-uf-area" className={campoClasses} value={area} onChange={(e) => setArea(e.target.value)}>
+          <select id="nota-uf-area" className={campoClasses} value={area} onChange={(e) => trocarArea(e.target.value)}>
             {areasEnem.map((item) => (
               <option key={item.valor} value={item.valor}>{item.nome}</option>
             ))}
@@ -105,7 +111,7 @@ function NotaUF() {
         </div>
 
         <div>
-          <label htmlFor="nota-uf-nota" className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <label htmlFor="nota-uf-nota" className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
             Sua nota
           </label>
           <input
@@ -139,7 +145,7 @@ function NotaUF() {
       )}
 
       {loading && (
-        <p role="status" className="mt-6 text-slate-500 dark:text-slate-400">
+        <p role="status" className="mt-6 text-stone-500 dark:text-stone-400">
           Calculando os indicadores...
         </p>
       )}
@@ -147,49 +153,49 @@ function NotaUF() {
       {resultado && !loading && (
         <div aria-live="polite" className="mt-10">
           <div className="mb-4">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Resultado da análise</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <h2 className="font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">Resultado da análise</h2>
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               {resultado.area_descricao} · {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Percentil</span>
-              <strong className="mt-2 block text-3xl font-bold text-slate-900 dark:text-white">
+            <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Percentil</span>
+              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
                 {formatarNumero(resultado.percentil_usuario)}%
               </strong>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
                 Sua posição relativa na distribuição de notas válidas do recorte selecionado.
               </p>
             </article>
 
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Z-Score</span>
-              <strong className="mt-2 block text-3xl font-bold text-slate-900 dark:text-white">
+            <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Z-Score</span>
+              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
                 {resultado.zscore_usuario == null ? '—' : formatarNumero(resultado.zscore_usuario, 4)}
               </strong>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
                 Distância em desvios-padrão em relação à média do recorte.
               </p>
             </article>
 
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Média da UF</span>
-              <strong className="mt-2 block text-3xl font-bold text-slate-900 dark:text-white">
+            <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Média da UF</span>
+              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
                 {formatarNumero(resultado.media_uf)}
               </strong>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
                 Média das notas válidas utilizadas na comparação.
               </p>
             </article>
           </div>
 
-          <div className="mt-6 space-y-2 text-sm text-slate-600 dark:text-slate-400">
-            <p><strong className="text-slate-900 dark:text-white">Sua nota:</strong> {formatarNumero(resultado.nota_usuario)}</p>
-            <p><strong className="text-slate-900 dark:text-white">Notas comparadas:</strong> {formatarNumero(resultado.total_notas_validas, 0)}</p>
+          <div className="mt-6 space-y-2 text-sm text-stone-600 dark:text-stone-400">
+            <p><strong className="text-stone-900 dark:text-stone-50">Sua nota:</strong> {formatarNumero(resultado.nota_usuario)}</p>
+            <p><strong className="text-stone-900 dark:text-stone-50">Notas comparadas:</strong> {formatarNumero(resultado.total_notas_validas, 0)}</p>
             {resultado.observacao_zscore && <p>{resultado.observacao_zscore}</p>}
-            <p className="text-xs text-slate-500 dark:text-slate-500">{resultado.criterio_populacao}</p>
+            <p className="text-xs text-stone-500 dark:text-stone-500">{resultado.criterio_populacao}</p>
           </div>
         </div>
       )}
