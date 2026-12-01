@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 
-function prefereMenosMovimento() {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-}
+import { prefereMenosMovimento } from '../../utils/movimento';
 
 /**
  * Conta de 0 até `valor` ao montar (ou quando `valor` muda).
@@ -22,9 +16,12 @@ function NumeroAnimado({ valor, formatar, duracao = 700, className = '' }) {
     if (!animar) return undefined;
 
     let quadro;
-    const inicio = performance.now();
+    let inicio = null;
     const passo = (agora) => {
-      const t = Math.min((agora - inicio) / duracao, 1);
+      // O início é o primeiro quadro: o timestamp do rAF pode ser anterior a
+      // performance.now(), o que daria t negativo (e número negativo na tela).
+      if (inicio === null) inicio = agora;
+      const t = Math.min(Math.max((agora - inicio) / duracao, 0), 1);
       const suavizado = 1 - (1 - t) ** 3; // ease-out cúbico
       setAtual(alvo * suavizado);
       if (t < 1) quadro = requestAnimationFrame(passo);

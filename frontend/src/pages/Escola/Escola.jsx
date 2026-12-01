@@ -6,6 +6,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import GradeCem from '../../components/ui/GradeCem';
 import { distribuirEmCem } from '../../utils/distribuirEmCem';
 import NumeroAnimado from '../../components/ui/NumeroAnimado';
+import { prefereMenosMovimento } from '../../utils/movimento';
 import { consultarEscola } from '../../services/api';
 import { pct, registrarConsulta } from '../../auth/historico';
 
@@ -78,8 +79,8 @@ function SalaDeCem({ percentil, valido, uf }) {
   const atras = Math.min(Math.max(Math.floor(percentil), 0), 99);
   const cores = Array.from({ length: 100 }, (_, indice) => {
     if (indice < atras) return 'bg-brand-200 dark:bg-brand-900';
-    if (indice === atras) return 'bg-brand-600 ring-2 ring-brand-600/30 ring-offset-1 ring-offset-white dark:bg-brand-400 dark:ring-offset-ink-900';
-    return 'bg-ink-100 dark:bg-ink-800';
+    if (indice === atras) return 'bg-brand-600 ring-2 ring-brand-600/40 dark:bg-brand-400 dark:ring-brand-400/40';
+    return 'bg-ink-200 dark:bg-ink-700';
   });
 
   return (
@@ -103,20 +104,28 @@ function SalaDeCem({ percentil, valido, uf }) {
             <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-200 dark:bg-brand-900" /> Nota abaixo da sua
           </li>
           <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-ink-100 dark:bg-ink-800" /> Nota igual ou acima
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-ink-200 dark:bg-ink-700" /> Nota igual ou acima
           </li>
         </ul>
         <p className="mt-3 text-xs text-ink-400 dark:text-ink-500">
-          Arredondado de {formatarNumero(percentil)}%. Notas iguais à sua contam pela metade.
+          Valor exato: {formatarNumero(percentil)}%. Notas iguais à sua contam pela metade.
         </p>
       </div>
     </div>
   );
 }
 
-const cardClasses ='rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]';
+const cardClasses = 'rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]';
 
 function CartaoPercentil({ desempenho, uf, ano }) {
+  // A barra começa em 0 e cresce junto com o número animado (sem animação se "reduzir movimento").
+  const [barraPronta, setBarraPronta] = useState(prefereMenosMovimento);
+  useEffect(() => {
+    if (barraPronta) return undefined;
+    const quadro = requestAnimationFrame(() => setBarraPronta(true));
+    return () => cancelAnimationFrame(quadro);
+  }, [barraPronta]);
+
   if (!desempenho) return null;
 
   const valorPercentil = Number(desempenho.percentil_usuario);
@@ -167,13 +176,20 @@ function CartaoPercentil({ desempenho, uf, ano }) {
         {/* Marcador "você" acima da barra */}
         <div className="relative h-6" aria-hidden="true">
           {percentilValido && (
-            <span
-              className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-[11px] font-bold text-brand-600 dark:text-brand-400"
-              style={{ left: `${Math.min(Math.max(largura, 4), 96)}%` }}
-            >
-              você
-              <span className="size-0 border-x-4 border-t-[5px] border-x-transparent border-t-brand-600 dark:border-t-brand-400" />
-            </span>
+            <>
+              {/* O texto desliza proporcionalmente para nunca sair do card nas pontas (0 ou 100) */}
+              <span
+                className="absolute top-0 whitespace-nowrap text-[11px] font-bold leading-none text-brand-600 dark:text-brand-400"
+                style={{ left: `${largura}%`, transform: `translateX(-${largura}%)` }}
+              >
+                você
+              </span>
+              {/* A seta fica sempre exatamente sobre a posição */}
+              <span
+                className="absolute bottom-0 size-0 -translate-x-1/2 border-x-4 border-t-[5px] border-x-transparent border-t-brand-600 dark:border-t-brand-400"
+                style={{ left: `${largura}%` }}
+              />
+            </>
           )}
         </div>
 
@@ -186,7 +202,10 @@ function CartaoPercentil({ desempenho, uf, ano }) {
             aria-valuenow={largura}
             className="h-2.5 w-full overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800"
           >
-            <div className="h-full rounded-full bg-brand-600 transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{ width: `${largura}%` }} />
+            <div
+              className="h-full rounded-full bg-brand-600 transition-[width] duration-700 ease-out motion-reduce:transition-none"
+              style={{ width: `${barraPronta ? largura : 0}%` }}
+            />
           </div>
           {MARCOS_PERCENTIL.map((marco) => (
             <span
@@ -245,12 +264,15 @@ function CartaoComposicao({ composicao, uf }) {
   );
   while (coresGrade.length < 100) coresGrade.push('bg-ink-100 dark:bg-ink-800');
 
+  // Sem nenhum registro válido (percentuais nulos), não há o que desenhar.
+  const temDistribuicao = celulasPorCategoria.some((quantidade) => quantidade > 0);
+
   const descricaoGrade = categorias
-    .map((categoria, indice) => `${celulasPorCategoria[indice]} ${categoria.rotulo.toLowerCase()}`)
+    .map((categoria, indice) => `${celulasPorCategoria[indice]} ${String(categoria.rotulo ?? '').toLowerCase()}`)
     .join(', ');
 
   const indicePublica = categorias.findIndex((categoria) => categoria.chave === 'publica');
-  const fraseGrade = indicePublica >= 0
+  const fraseGrade = indicePublica >= 0 && temDistribuicao
     ? `De cada 100 alunos com escola identificada em ${uf}, ${celulasPorCategoria[indicePublica]} vieram da rede pública.`
     : '';
 
@@ -302,7 +324,7 @@ function CartaoComposicao({ composicao, uf }) {
         <h3 className="font-semibold text-ink-900 dark:text-ink-50">Distribuição dos registros válidos</h3>
         <p className="text-sm text-ink-500 dark:text-ink-400">Percentuais calculados sobre o total válido.</p>
 
-        {categorias.length > 0 ? (
+        {categorias.length > 0 && temDistribuicao ? (
           <>
             <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
               <GradeCem
