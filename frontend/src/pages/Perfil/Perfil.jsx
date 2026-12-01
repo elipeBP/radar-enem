@@ -10,11 +10,11 @@ import { IconCheck, IconTrash } from '../../components/icons/Icons';
 
 function Secao({ numero, titulo, descricao, children }) {
   return (
-    <section className="grid grid-cols-1 gap-6 border-b border-stone-900/10 py-10 md:grid-cols-[260px_1fr] md:gap-12 dark:border-white/10">
+    <section className="grid grid-cols-1 gap-6 border-b border-ink-900/10 py-10 md:grid-cols-[260px_1fr] md:gap-12 dark:border-white/10">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-stone-400">{numero}</p>
-        <h2 className="mt-1 font-display text-2xl text-stone-900 dark:text-stone-50">{titulo}</h2>
-        <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400">{descricao}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-400">{numero}</p>
+        <h2 className="mt-1 font-display text-2xl text-ink-900 dark:text-ink-50">{titulo}</h2>
+        <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-400">{descricao}</p>
       </div>
       <div>{children}</div>
     </section>
@@ -42,10 +42,6 @@ function Perfil() {
 
     if (nome.trim().length < 2) {
       setMensagem({ tipo: 'erro', texto: 'Informe seu nome.' });
-      return;
-    }
-    if (!sobre.uf) {
-      setMensagem({ tipo: 'erro', texto: 'Selecione a UF onde você fez a prova.' });
       return;
     }
     if (!notasValidas(notas)) {
@@ -79,7 +75,7 @@ function Perfil() {
           <div className="space-y-5">
             <FotoUploader nome={nome} foto={foto} onChange={setFoto} />
             <div>
-              <label htmlFor="perfil-nome" className="mb-1.5 block text-sm font-medium text-stone-700 dark:text-stone-300">Nome</label>
+              <label htmlFor="perfil-nome" className="mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-300">Nome</label>
               <input id="perfil-nome" value={nome} onChange={(e) => setNome(e.target.value)} className={classeCampo} />
             </div>
           </div>
@@ -93,16 +89,16 @@ function Perfil() {
           <NotasCampos notas={notas} onChange={setNotas} />
         </Secao>
 
-        <div className="sticky bottom-4 z-10 mt-8 flex items-center justify-between gap-4 rounded-2xl border border-stone-900/10 bg-paper/90 px-5 py-3 backdrop-blur dark:border-white/10 dark:bg-paper-dark/90">
+        <div className="sticky bottom-4 z-10 mt-8 flex items-center justify-between gap-4 rounded-2xl border border-ink-900/10 bg-paper/90 px-5 py-3 backdrop-blur dark:border-white/10 dark:bg-paper-dark/90">
           <p
             role="status"
-            className={`text-sm ${mensagem?.tipo === 'erro' ? 'text-brand-700 dark:text-brand-300' : 'text-stone-500'}`}
+            className={`text-sm ${mensagem?.tipo === 'erro' ? 'text-brand-700 dark:text-brand-300' : 'text-ink-500'}`}
           >
             {mensagem?.texto ?? 'Seus dados ficam salvos apenas neste navegador.'}
           </p>
           <button
             type="submit"
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-paper hover:bg-stone-800 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-white"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink-800 dark:bg-brand-500 dark:text-ink-950 dark:hover:bg-brand-400"
           >
             <IconCheck className="size-4" />
             Salvar alterações
@@ -111,8 +107,8 @@ function Perfil() {
       </form>
 
       <section className="mt-16 rounded-2xl border border-brand-600/25 p-6">
-        <h2 className="font-display text-2xl text-stone-900 dark:text-stone-50">Excluir conta</h2>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <h2 className="font-display text-2xl text-ink-900 dark:text-ink-50">Excluir conta</h2>
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
           Remove seu perfil, foto e notas deste navegador. Não dá para desfazer.
         </p>
 
@@ -129,7 +125,7 @@ function Perfil() {
             <button
               type="button"
               onClick={() => setConfirmarExclusao(false)}
-              className="rounded-lg px-4 py-2 text-sm text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
+              className="rounded-lg px-4 py-2 text-sm text-ink-500 hover:text-ink-900 dark:hover:text-ink-100"
             >
               Cancelar
             </button>
