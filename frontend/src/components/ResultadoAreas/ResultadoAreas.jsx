@@ -51,15 +51,15 @@ function ResultadoAreas({ resultado }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
         <header className="flex items-start justify-between">
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-white">Desempenho por área</h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <h3 className="font-semibold text-stone-900 dark:text-stone-50">Desempenho por área</h3>
+            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
               Percentil em relação à distribuição nacional do ENEM 2025.
             </p>
           </div>
-          <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Percentis</span>
+          <span className="text-xs font-semibold text-stone-400 dark:text-stone-500">Percentis</span>
         </header>
 
         {areas.length > 0 ? (
@@ -73,8 +73,8 @@ function ResultadoAreas({ resultado }) {
               return (
                 <article key={item.area}>
                   <div className="flex items-baseline justify-between">
-                    <h4 className="font-medium text-slate-900 dark:text-white">{item.area}</h4>
-                    <span className="text-sm text-slate-500 dark:text-slate-400">
+                    <h4 className="font-medium text-stone-900 dark:text-stone-50">{item.area}</h4>
+                    <span className="text-sm text-stone-500 dark:text-stone-400">
                       Percentil {formatarValor(item.percentil)}
                     </span>
                   </div>
@@ -85,7 +85,7 @@ function ResultadoAreas({ resultado }) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={percentilLimitado}
-                    className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                    className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800"
                   >
                     <div
                       className="h-full rounded-full bg-brand-600 transition-[width] duration-300 motion-reduce:transition-none"
@@ -93,49 +93,49 @@ function ResultadoAreas({ resultado }) {
                     />
                   </div>
 
-                  <div className="mt-1 flex justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <div className="mt-1 flex justify-between text-xs text-stone-500 dark:text-stone-400">
                     <span>Nota obtida</span>
-                    <strong className="text-slate-700 dark:text-slate-300">{formatarValor(item.nota)}</strong>
+                    <strong className="text-stone-700 dark:text-stone-300">{formatarValor(item.nota)}</strong>
                   </div>
                 </article>
               );
             })}
           </div>
         ) : (
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-4 text-sm text-stone-500 dark:text-stone-400">
             Não há resultados por área disponíveis para esta consulta.
           </p>
         )}
       </section>
 
       <section aria-label="Resumo do desempenho" className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <article className="rounded-2xl border border-slate-200 border-t-4 border-t-brand-600 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Melhor desempenho relativo</span>
-          <h3 className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white">{area_mais_forte || '—'}</h3>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+        <article className="rounded-2xl border border-stone-200 border-t-4 border-t-brand-600 bg-white p-5 dark:border-stone-800 dark:border-t-brand-500 dark:bg-stone-900">
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Melhor desempenho relativo</span>
+          <h3 className="mt-1.5 font-display text-2xl text-stone-900 dark:text-stone-50">{area_mais_forte || '—'}</h3>
+          <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400">
             Área com maior destaque relativo na análise.
           </p>
         </article>
 
-        <article className="rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Menor desempenho relativo</span>
-          <h3 className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white">{area_mais_fraca || '—'}</h3>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+        <article className="rounded-2xl border border-stone-200 border-t-4 border-t-amber-500 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Menor desempenho relativo</span>
+          <h3 className="mt-1.5 font-display text-2xl text-stone-900 dark:text-stone-50">{area_mais_fraca || '—'}</h3>
+          <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400">
             Área que merece atenção na comparação entre resultados.
           </p>
         </article>
 
-        <article className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-400 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Dispersão entre percentis</span>
-          <h3 className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white">
+        <article className="rounded-2xl border border-stone-200 border-t-4 border-t-stone-400 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Dispersão entre percentis</span>
+          <h3 className="mt-1.5 font-display text-2xl text-stone-900 dark:text-stone-50">
             {formatarValor(desvio_padrao_percentis)}
           </h3>
-          <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300">{interpretacaoDesvio.titulo}</p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{interpretacaoDesvio.descricao}</p>
+          <p className="mt-2 text-sm font-medium text-stone-700 dark:text-stone-300">{interpretacaoDesvio.titulo}</p>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{interpretacaoDesvio.descricao}</p>
         </article>
       </section>
 
-      <p className="text-xs text-slate-500 dark:text-slate-500">
+      <p className="text-xs text-stone-500 dark:text-stone-500">
         A comparação por percentis representa uma posição relativa na distribuição
         utilizada. Ela não corresponde diretamente à porcentagem de questões acertadas.
       </p>

@@ -1,6 +1,8 @@
-
 import { useState } from 'react';
 
+import { useAuth } from '../../auth/useAuth';
+import { notaInicial } from '../../auth/perfil';
+import PageHeader from '../../components/ui/PageHeader';
 import { consultarEscola } from '../../services/api';
 
 const UFS = [
@@ -59,7 +61,7 @@ function validarCampos(estado, notaTexto) {
   return erros;
 }
 
-const cardClasses = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900';
+const cardClasses = 'rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]';
 
 function CartaoPercentil({ desempenho, uf, ano }) {
   if (!desempenho) return null;
@@ -75,37 +77,37 @@ function CartaoPercentil({ desempenho, uf, ano }) {
           <p className="text-xs font-bold tracking-wide text-brand-600 dark:text-brand-400">
             ANÁLISE A · DESEMPENHO NA UF
           </p>
-          <h2 id="titulo-percentil" className="mt-1 font-semibold text-slate-900 dark:text-white">
+          <h2 id="titulo-percentil" className="mt-1 font-semibold text-stone-900 dark:text-stone-50">
             Seu percentil em {desempenho.area_referencia} · {uf}
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             Sua posição relativa entre as notas válidas de Matemática na unidade da Federação selecionada.
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300">
           ENEM {ano}
         </span>
       </header>
 
-      <div className="mt-5 flex flex-col gap-4 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-slate-800/60">
+      <div className="mt-5 flex flex-col gap-4 rounded-xl bg-stone-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-stone-800/60">
         <div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Seu percentil</span>
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Seu percentil</span>
           <p className="mt-1 flex items-baseline gap-1">
-            <span className="text-4xl font-bold text-slate-900 dark:text-white">{formatarNumero(desempenho.percentil_usuario)}</span>
-            <span className="text-lg font-semibold text-slate-400 dark:text-slate-500">º</span>
+            <span className="text-5xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">{formatarNumero(desempenho.percentil_usuario)}</span>
+            <span className="text-lg font-semibold text-stone-400 dark:text-stone-500">º</span>
           </p>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Escala de 0 a 100</span>
+          <span className="text-xs text-stone-500 dark:text-stone-400">Escala de 0 a 100</span>
         </div>
 
         <div className="sm:text-right">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Nota informada</span>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{formatarNumero(desempenho.nota_usuario)}</p>
-          <span className="text-xs text-slate-500 dark:text-slate-400">pontos em Matemática</span>
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Nota informada</span>
+          <p className="mt-1 text-3xl font-semibold tracking-[-0.02em] tabular text-stone-900 dark:text-stone-50">{formatarNumero(desempenho.nota_usuario)}</p>
+          <span className="text-xs text-stone-500 dark:text-stone-400">pontos em Matemática</span>
         </div>
       </div>
 
       <div className="mt-5">
-        <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500">
+        <div className="flex justify-between text-xs text-stone-400 dark:text-stone-500">
           <span>0</span>
           <span>100</span>
         </div>
@@ -115,33 +117,33 @@ function CartaoPercentil({ desempenho, uf, ano }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={largura}
-          className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+          className="mt-1 h-2 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800"
         >
           <div className="h-full rounded-full bg-brand-600 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${largura}%` }} />
         </div>
       </div>
 
-      <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
-        Cerca de <strong className="text-slate-900 dark:text-white">{formatarNumero(desempenho.percentil_usuario)}%</strong> das
+      <p className="mt-4 text-sm text-stone-600 dark:text-stone-400">
+        Cerca de <strong className="text-stone-900 dark:text-stone-50">{formatarNumero(desempenho.percentil_usuario)}%</strong> das
         notas válidas de Matemática de quem fez a prova em {uf} são inferiores à sua. Notas iguais à sua contam pela metade.
       </p>
 
-      <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
-        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">Base e metodologia</h3>
+      <div className="mt-5 border-t border-stone-200 pt-4 dark:border-stone-800">
+        <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-400">Base e metodologia</h3>
         <dl className="mt-2 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500 dark:text-slate-400">Base de comparação</dt>
-            <dd className="text-slate-900 dark:text-white">
+            <dt className="text-stone-500 dark:text-stone-400">Base de comparação</dt>
+            <dd className="text-stone-900 dark:text-stone-50">
               {formatarInteiro(desempenho.total_notas_validas_uf)} notas válidas ({desempenho.variavel_nota})
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500 dark:text-slate-400">Registros sem nota válida</dt>
-            <dd className="text-slate-900 dark:text-white">{formatarInteiro(desempenho.registros_sem_nota_valida_uf)}</dd>
+            <dt className="text-stone-500 dark:text-stone-400">Registros sem nota válida</dt>
+            <dd className="text-stone-900 dark:text-stone-50">{formatarInteiro(desempenho.registros_sem_nota_valida_uf)}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-slate-500 dark:text-slate-400">Método</dt>
-            <dd className="text-slate-900 dark:text-white">{desempenho.metodo_percentil} · Edição {ano}.</dd>
+            <dt className="text-stone-500 dark:text-stone-400">Método</dt>
+            <dd className="text-stone-900 dark:text-stone-50">{desempenho.metodo_percentil} · Edição {ano}.</dd>
           </div>
         </dl>
       </div>
@@ -163,31 +165,31 @@ function CartaoComposicao({ composicao, uf }) {
     <article aria-labelledby="titulo-composicao" className={cardClasses}>
       <header>
         <p className="text-xs font-bold tracking-wide text-brand-600 dark:text-brand-400">ANÁLISE B · PERFIL DA UF</p>
-        <h2 id="titulo-composicao" className="mt-1 font-semibold text-slate-900 dark:text-white">
+        <h2 id="titulo-composicao" className="mt-1 font-semibold text-stone-900 dark:text-stone-50">
           Composição por tipo de escola · {uf}
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           Distribuição dos registros com dependência administrativa classificada como pública ou privada.
         </p>
       </header>
 
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Registros válidos</span>
-          <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{formatarInteiro(composicao.total_validos)}</p>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Com escola identificada</span>
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Registros válidos</span>
+          <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] tabular text-stone-900 dark:text-stone-50">{formatarInteiro(composicao.total_validos)}</p>
+          <span className="text-xs text-stone-500 dark:text-stone-400">Com escola identificada</span>
         </div>
         <div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total de registros da UF</span>
-          <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{formatarInteiro(composicao.total_registros_uf)}</p>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Base agregada da unidade</span>
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Total de registros da UF</span>
+          <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] tabular text-stone-900 dark:text-stone-50">{formatarInteiro(composicao.total_registros_uf)}</p>
+          <span className="text-xs text-stone-500 dark:text-stone-400">Base agregada da unidade</span>
         </div>
         <div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Cobertura</span>
-          <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Cobertura</span>
+          <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] tabular text-stone-900 dark:text-stone-50">
             {composicao.cobertura == null ? '—' : `${formatarNumero(composicao.cobertura)}%`}
           </p>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Parcela com classificação disponível</span>
+          <span className="text-xs text-stone-500 dark:text-stone-400">Parcela com classificação disponível</span>
         </div>
       </div>
 
@@ -197,22 +199,22 @@ function CartaoComposicao({ composicao, uf }) {
         </div>
       )}
 
-      <div role="note" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-400">
-        A classificação usa a <strong className="text-slate-900 dark:text-white">dependência administrativa</strong> da escola de
+      <div role="note" className="mt-4 rounded-lg bg-stone-50 p-3 text-sm text-stone-600 dark:bg-stone-800/60 dark:text-stone-400">
+        A classificação usa a <strong className="text-stone-900 dark:text-stone-50">dependência administrativa</strong> da escola de
         conclusão: pública (Federal, Estadual ou Municipal) e privada. A composição cobre apenas os registros com escola
         identificada no Censo Escolar. A cobertura indica essa parcela e não representa todos os inscritos ou presentes da UF.
       </div>
 
       <section className="mt-6">
-        <h3 className="font-semibold text-slate-900 dark:text-white">Distribuição dos registros válidos</h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Percentuais calculados sobre o total válido.</p>
+        <h3 className="font-semibold text-stone-900 dark:text-stone-50">Distribuição dos registros válidos</h3>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Percentuais calculados sobre o total válido.</p>
 
         {categorias.length > 0 ? (
           <>
             <div
               role="img"
               aria-label={`Distribuição entre participantes válidos: ${descricaoBarra}`}
-              className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+              className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800"
             >
               {categorias.map((categoria) => {
                 const percentual = Number(categoria.percentual_validos);
@@ -220,7 +222,7 @@ function CartaoComposicao({ composicao, uf }) {
                 return (
                   <span
                     key={categoria.chave}
-                    className={CORES_CATEGORIA[categoria.chave] ?? 'bg-slate-400'}
+                    className={CORES_CATEGORIA[categoria.chave] ?? 'bg-stone-400'}
                     style={{ width: `${largura}%` }}
                   />
                 );
@@ -230,28 +232,28 @@ function CartaoComposicao({ composicao, uf }) {
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
               {categorias.map((categoria) => (
                 <li key={categoria.chave} className="flex items-center gap-2 text-sm">
-                  <span className={`size-2.5 rounded-full ${CORES_LEGENDA[categoria.chave] ?? 'bg-slate-400'}`} aria-hidden="true" />
-                  <span className="text-slate-600 dark:text-slate-400">{categoria.rotulo}</span>
-                  <strong className="text-slate-900 dark:text-white">{formatarNumero(categoria.percentual_validos)}%</strong>
+                  <span className={`size-2.5 rounded-full ${CORES_LEGENDA[categoria.chave] ?? 'bg-stone-400'}`} aria-hidden="true" />
+                  <span className="text-stone-600 dark:text-stone-400">{categoria.rotulo}</span>
+                  <strong className="text-stone-900 dark:text-stone-50">{formatarNumero(categoria.percentual_validos)}%</strong>
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Não há categorias válidas disponíveis para esta UF.</p>
+          <p className="mt-4 text-sm text-stone-500 dark:text-stone-400">Não há categorias válidas disponíveis para esta UF.</p>
         )}
       </section>
 
       <section className="mt-6">
-        <h3 className="font-semibold text-slate-900 dark:text-white">Detalhamento por categoria</h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Quantidade de registros e participação relativa na base.</p>
+        <h3 className="font-semibold text-stone-900 dark:text-stone-50">Detalhamento por categoria</h3>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Quantidade de registros e participação relativa na base.</p>
 
-        <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <div className="mt-3 overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800">
           <table className="w-full min-w-[480px] text-left text-sm">
             <caption className="sr-only">
               Quantidade e percentual de participantes por tipo de escola em {uf}
             </caption>
-            <thead className="bg-slate-50 text-xs font-semibold text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+            <thead className="bg-stone-50 text-xs font-semibold text-stone-500 dark:bg-stone-800/60 dark:text-stone-400">
               <tr>
                 <th scope="col" className="px-4 py-2.5">Categoria</th>
                 <th scope="col" className="px-4 py-2.5">Participantes</th>
@@ -259,50 +261,50 @@ function CartaoComposicao({ composicao, uf }) {
                 <th scope="col" className="px-4 py-2.5">% do total da UF</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
               {categorias.map((categoria) => (
                 <tr key={categoria.chave}>
-                  <th scope="row" className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{categoria.rotulo}</th>
-                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400">{formatarInteiro(categoria.quantidade)}</td>
-                  <td className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white">{formatarNumero(categoria.percentual_validos)}%</td>
-                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400">{formatarNumero(categoria.percentual_total)}%</td>
+                  <th scope="row" className="px-4 py-2.5 font-medium text-stone-900 dark:text-stone-50">{categoria.rotulo}</th>
+                  <td className="px-4 py-2.5 text-stone-600 dark:text-stone-400">{formatarInteiro(categoria.quantidade)}</td>
+                  <td className="px-4 py-2.5 font-semibold text-stone-900 dark:text-stone-50">{formatarNumero(categoria.percentual_validos)}%</td>
+                  <td className="px-4 py-2.5 text-stone-600 dark:text-stone-400">{formatarNumero(categoria.percentual_total)}%</td>
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-semibold dark:bg-slate-800/60">
-                <th scope="row" className="px-4 py-2.5 text-slate-900 dark:text-white">Total válido</th>
-                <td className="px-4 py-2.5 text-slate-900 dark:text-white">{formatarInteiro(composicao.total_validos)}</td>
-                <td className="px-4 py-2.5 text-slate-900 dark:text-white">100%</td>
-                <td className="px-4 py-2.5 text-slate-400">—</td>
+              <tr className="bg-stone-50 font-semibold dark:bg-stone-800/60">
+                <th scope="row" className="px-4 py-2.5 text-stone-900 dark:text-stone-50">Total válido</th>
+                <td className="px-4 py-2.5 text-stone-900 dark:text-stone-50">{formatarInteiro(composicao.total_validos)}</td>
+                <td className="px-4 py-2.5 text-stone-900 dark:text-stone-50">100%</td>
+                <td className="px-4 py-2.5 text-stone-400">—</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">
+        <p className="mt-2 text-xs text-stone-500 dark:text-stone-500">
           * A soma dos percentuais exibidos pode diferir de 100% em até 0,01 ponto por arredondamento.
         </p>
       </section>
 
-      <details className="mt-5 rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-800">
-        <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-slate-700 dark:text-slate-300">
+      <details className="mt-5 rounded-lg border border-stone-200 p-3 text-sm dark:border-stone-800">
+        <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-stone-700 dark:text-stone-300">
           <span>Registros fora do denominador válido</span>
-          <strong className="text-slate-900 dark:text-white">{formatarInteiro(composicao.total_excluidos)}</strong>
+          <strong className="text-stone-900 dark:text-stone-50">{formatarInteiro(composicao.total_excluidos)}</strong>
         </summary>
 
         {excluidos.length > 0 ? (
-          <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <ul className="mt-3 space-y-2 border-t border-stone-100 pt-3 dark:border-stone-800">
             {excluidos.map((item) => (
-              <li key={`${item.chave}-${item.codigo ?? 'nulo'}`} className="flex justify-between text-slate-600 dark:text-slate-400">
+              <li key={`${item.chave}-${item.codigo ?? 'nulo'}`} className="flex justify-between text-stone-600 dark:text-stone-400">
                 <span>{item.rotulo}</span>
-                <span className="text-slate-900 dark:text-white">
+                <span className="text-stone-900 dark:text-stone-50">
                   {formatarInteiro(item.quantidade)}
-                  <small className="ml-1 text-slate-500 dark:text-slate-500">({formatarNumero(item.percentual_total)}% do total)</small>
+                  <small className="ml-1 text-stone-500 dark:text-stone-500">({formatarNumero(item.percentual_total)}% do total)</small>
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-slate-500 dark:text-slate-400">Não há detalhes de exclusão disponíveis.</p>
+          <p className="mt-2 text-stone-500 dark:text-stone-400">Não há detalhes de exclusão disponíveis.</p>
         )}
       </details>
     </article>
@@ -310,14 +312,15 @@ function CartaoComposicao({ composicao, uf }) {
 }
 
 const campoBase =
-  'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ' +
-  'dark:bg-slate-800 dark:text-white';
-const campoNormal = 'border-slate-300 focus:border-brand-500 focus:ring-brand-500/30 dark:border-slate-700';
+  'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 ' +
+  'dark:bg-stone-800 dark:text-stone-50';
+const campoNormal = 'border-stone-300 focus:border-brand-500 focus:ring-brand-500/30 dark:border-stone-700';
 const campoErro = 'border-red-400 focus:border-red-500 focus:ring-red-500/30 dark:border-red-700';
 
 function Escola() {
-  const [estado, setEstado] = useState('');
-  const [nota, setNota] = useState('');
+  const { usuario } = useAuth();
+  const [estado, setEstado] = useState(() => usuario?.perfil?.uf ?? '');
+  const [nota, setNota] = useState(() => notaInicial(usuario, 'mt').replace('.', ','));
   const [errosCampos, setErrosCampos] = useState({});
   const [resultado, setResultado] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -351,20 +354,13 @@ function Escola() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 md:px-8 md:py-14">
-      <header>
-        <p className="text-sm font-bold tracking-widest text-brand-600 dark:text-brand-400">
-          FILTRO 4
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
-          Tipo de escola: pública × privada
-        </h1>
-        <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-          Consulte sua posição relativa em Matemática na UF da prova e
-          visualize, separadamente, a distribuição agregada das escolas de
-          conclusão identificadas entre as redes pública e privada.
-        </p>
-      </header>
+    <div className="mx-auto max-w-6xl px-5 py-10 md:px-10 md:py-14">
+      <PageHeader
+        numero="04"
+        titulo="Tipo de escola:"
+        destaque="pública × privada"
+        descricao="Consulte sua posição relativa em Matemática na UF da prova e visualize, separadamente, a distribuição agregada das escolas de conclusão identificadas entre as redes pública e privada."
+      />
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[320px_1fr]">
         <aside className={`h-fit ${cardClasses}`}>
@@ -373,17 +369,17 @@ function Escola() {
               01
             </span>
             <div>
-              <h2 className="font-semibold text-slate-900 dark:text-white">Parâmetros da consulta</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Todos os campos são obrigatórios.</p>
+              <h2 className="font-semibold text-stone-900 dark:text-stone-50">Parâmetros da consulta</h2>
+              <p className="text-sm text-stone-500 dark:text-stone-400">Todos os campos são obrigatórios.</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label htmlFor="uf-escola" className="mb-1 block text-sm font-medium text-slate-900 dark:text-white">
+              <label htmlFor="uf-escola" className="mb-1 block text-sm font-medium text-stone-900 dark:text-stone-50">
                 Unidade da Federação
               </label>
-              <span className="mb-1.5 block text-xs text-slate-500 dark:text-slate-400">UF onde você realizou a prova</span>
+              <span className="mb-1.5 block text-xs text-stone-500 dark:text-stone-400">UF onde você realizou a prova</span>
 
               <select
                 id="uf-escola"
@@ -405,7 +401,7 @@ function Escola() {
             </div>
 
             <div>
-              <label htmlFor="nota-escola" className="mb-1 block text-sm font-medium text-slate-900 dark:text-white">
+              <label htmlFor="nota-escola" className="mb-1 block text-sm font-medium text-stone-900 dark:text-stone-50">
                 Sua nota de Matemática
               </label>
 
@@ -422,7 +418,7 @@ function Escola() {
                 className={`${campoBase} ${errosCampos.nota ? campoErro : campoNormal}`}
               />
 
-              <p id="ajuda-nota-escola" className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p id="ajuda-nota-escola" className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                 Informe um valor entre 0 e 1000 pontos.
               </p>
 
@@ -441,8 +437,8 @@ function Escola() {
             </button>
           </form>
 
-          <div className="mt-6 space-y-2 border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-            <h3 className="font-semibold text-slate-700 dark:text-slate-300">Sobre esta consulta</h3>
+          <div className="mt-6 space-y-2 border-t border-stone-200 pt-4 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
+            <h3 className="font-semibold text-stone-700 dark:text-stone-300">Sobre esta consulta</h3>
             <p>Referência: microdados do ENEM 2025 (INEP). A UF considerada é a do local de prova.</p>
             <p>A composição por tipo de escola é um indicador agregado da UF, sem ligação individual com a nota informada.</p>
           </div>
@@ -457,12 +453,12 @@ function Escola() {
           )}
 
           {!resultado && !erro && !loading && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
-              <span className="mx-auto flex size-8 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center dark:border-stone-700 dark:bg-stone-900">
+              <span className="mx-auto flex size-8 items-center justify-center rounded-full bg-stone-100 text-xs font-bold text-stone-500 dark:bg-stone-800 dark:text-stone-400">
                 02
               </span>
-              <h2 className="mt-3 font-semibold text-slate-900 dark:text-white">Sua análise aparecerá aqui</h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <h2 className="mt-3 font-semibold text-stone-900 dark:text-stone-50">Sua análise aparecerá aqui</h2>
+              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
                 Escolha a UF e informe sua nota de Matemática para visualizar
                 seu percentil e a composição por tipo de escola.
               </p>
@@ -470,11 +466,11 @@ function Escola() {
           )}
 
           {loading && (
-            <div role="status" className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <span className="size-8 shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-brand-600 motion-reduce:animate-none dark:border-slate-700" />
+            <div role="status" className="flex items-center gap-4 rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="size-8 shrink-0 animate-spin rounded-full border-2 border-stone-200 border-t-brand-600 motion-reduce:animate-none dark:border-stone-700" />
               <div>
-                <strong className="text-slate-900 dark:text-white">Calculando sua análise</strong>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Processando os dados de referência do ENEM 2025…</p>
+                <strong className="text-stone-900 dark:text-stone-50">Calculando sua análise</strong>
+                <p className="text-sm text-stone-500 dark:text-stone-400">Processando os dados de referência do ENEM 2025…</p>
               </div>
             </div>
           )}
@@ -483,8 +479,8 @@ function Escola() {
             <>
               <div>
                 <p className="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400">ANÁLISE CONCLUÍDA</p>
-                <h2 className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">Resultados da consulta</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <h2 className="mt-1 font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">Resultados da consulta</h2>
+                <p className="text-sm text-stone-500 dark:text-stone-400">
                   Referência: {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
                 </p>
               </div>
@@ -492,9 +488,9 @@ function Escola() {
               <CartaoPercentil desempenho={resultado.desempenho} uf={resultado.estado_referencia} ano={resultado.ano_referencia} />
               <CartaoComposicao composicao={resultado.composicao_escolar} uf={resultado.estado_referencia} />
 
-              <aside className="rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-800/60">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Como interpretar</span>
-                <p className="mt-1 text-slate-600 dark:text-slate-400">
+              <aside className="rounded-xl bg-stone-50 p-4 text-sm dark:bg-stone-800/60">
+                <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Como interpretar</span>
+                <p className="mt-1 text-stone-600 dark:text-stone-400">
                   {resultado.nota_metodologica} As duas análises não devem ser interpretadas como comparação de desempenho
                   entre escolas públicas e privadas.
                 </p>

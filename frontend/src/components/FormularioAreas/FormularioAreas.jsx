@@ -1,13 +1,14 @@
 import { useState } from 'react';
 
-export default function FormularioAreas({ onConsultar, carregando }) {
-  const [notas, setNotas] = useState({
+export default function FormularioAreas({ onConsultar, carregando, valoresIniciais }) {
+  const [notas, setNotas] = useState(() => ({
     nota_cn: '',
     nota_ch: '',
     nota_lc: '',
     nota_mt: '',
     nota_redacao: '',
-  });
+    ...valoresIniciais,
+  }));
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -53,7 +54,7 @@ export default function FormularioAreas({ onConsultar, carregando }) {
 function CampoNota({ label, name, value, onChange }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <label htmlFor={name} className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
         {label}
       </label>
 
@@ -68,9 +69,9 @@ function CampoNota({ label, name, value, onChange }) {
         step="0.1"
         required
         placeholder="0 a 1000"
-        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900
-          focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30
-          dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900
+          focus:border-stone-900 focus:outline-none focus:ring-4 focus:ring-stone-900/5 dark:focus:border-stone-300
+          dark:border-stone-700 dark:bg-stone-800 dark:text-stone-50"
       />
     </div>
   );
