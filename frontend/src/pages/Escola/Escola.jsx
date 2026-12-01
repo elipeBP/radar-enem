@@ -72,7 +72,7 @@ function CartaoPercentil({ desempenho, uf, ano }) {
   const largura = percentilValido ? Math.min(Math.max(valorPercentil, 0), 100) : 0;
 
   return (
-    <article aria-labelledby="titulo-percentil" className={cardClasses}>
+    <article aria-labelledby="titulo-percentil" className={`h-full ${cardClasses}`}>
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold tracking-wide text-brand-600 dark:text-brand-400">
@@ -156,14 +156,13 @@ function CartaoComposicao({ composicao, uf }) {
   if (!composicao) return null;
 
   const categorias = composicao.categorias ?? [];
-  const excluidos = composicao.excluidos ?? [];
 
   const descricaoBarra = categorias
     .map((categoria) => `${categoria.rotulo}: ${formatarNumero(categoria.percentual_validos)}%`)
     .join('; ');
 
   return (
-    <article aria-labelledby="titulo-composicao" className={cardClasses}>
+    <article aria-labelledby="titulo-composicao" className={`h-full ${cardClasses}`}>
       <header>
         <p className="text-xs font-bold tracking-wide text-brand-600 dark:text-brand-400">ANÁLISE B · PERFIL DA UF</p>
         <h2 id="titulo-composicao" className="mt-1 font-semibold text-ink-900 dark:text-ink-50">
@@ -245,11 +244,26 @@ function CartaoComposicao({ composicao, uf }) {
         )}
       </section>
 
-      <section className="mt-6">
-        <h3 className="font-semibold text-ink-900 dark:text-ink-50">Detalhamento por categoria</h3>
+    </article>
+  );
+}
+
+function CartaoDetalhamento({ composicao, uf }) {
+  if (!composicao) return null;
+
+  const categorias = composicao.categorias ?? [];
+  const excluidos = composicao.excluidos ?? [];
+
+  return (
+    <article aria-labelledby="titulo-detalhamento" className={cardClasses}>
+      <section>
+        <p className="text-xs font-bold tracking-wide text-brand-600 dark:text-brand-400">ANÁLISE B · DETALHAMENTO</p>
+        <h3 id="titulo-detalhamento" className="mt-1 font-semibold text-ink-900 dark:text-ink-50">Detalhamento por categoria · {uf}</h3>
         <p className="text-sm text-ink-500 dark:text-ink-400">Quantidade de registros e participação relativa na base.</p>
 
-        <div className="mt-3 overflow-x-auto rounded-lg border border-ink-200 dark:border-ink-800">
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+        <div>
+        <div className="overflow-x-auto rounded-lg border border-ink-200 dark:border-ink-800">
           <table className="w-full min-w-[480px] text-left text-sm">
             <caption className="sr-only">
               Quantidade e percentual de participantes por tipo de escola em {uf}
@@ -284,9 +298,9 @@ function CartaoComposicao({ composicao, uf }) {
         <p className="mt-2 text-xs text-ink-500 dark:text-ink-500">
           * A soma dos percentuais exibidos pode diferir de 100% em até 0,01 ponto por arredondamento.
         </p>
-      </section>
+        </div>
 
-      <details className="mt-5 rounded-lg border border-ink-200 p-3 text-sm dark:border-ink-800">
+      <details open className="rounded-lg border border-ink-200 p-3 text-sm dark:border-ink-800">
         <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-ink-700 dark:text-ink-300">
           <span>Registros fora do denominador válido</span>
           <strong className="text-ink-900 dark:text-ink-50">{formatarInteiro(composicao.total_excluidos)}</strong>
@@ -308,6 +322,8 @@ function CartaoComposicao({ composicao, uf }) {
           <p className="mt-2 text-ink-500 dark:text-ink-400">Não há detalhes de exclusão disponíveis.</p>
         )}
       </details>
+        </div>
+      </section>
     </article>
   );
 }
@@ -371,143 +387,154 @@ function Escola() {
         descricao="Consulte sua posição relativa em Matemática na UF da prova e visualize, separadamente, a distribuição agregada das escolas de conclusão identificadas entre as redes pública e privada."
       />
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[320px_1fr]">
-        <aside className={`h-fit ${cardClasses}`}>
-          <div className="mb-4 flex items-start gap-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-              01
-            </span>
-            <div>
-              <h2 className="font-semibold text-ink-900 dark:text-ink-50">Parâmetros da consulta</h2>
-              <p className="text-sm text-ink-500 dark:text-ink-400">Todos os campos são obrigatórios.</p>
-            </div>
+      <section aria-labelledby="titulo-parametros" className={`mt-8 ${cardClasses}`}>
+        <div className="mb-5 flex items-start gap-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+            01
+          </span>
+          <div>
+            <h2 id="titulo-parametros" className="font-semibold text-ink-900 dark:text-ink-50">Parâmetros da consulta</h2>
+            <p className="text-sm text-ink-500 dark:text-ink-400">Todos os campos são obrigatórios.</p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_auto] lg:items-start"
+        >
+          <div>
+            <label htmlFor="uf-escola" className="mb-1.5 block text-sm font-medium text-ink-900 dark:text-ink-50">
+              UF onde você realizou a prova
+            </label>
+
+            <select
+              id="uf-escola"
+              value={estado}
+              onChange={(event) => setEstado(event.target.value)}
+              aria-invalid={Boolean(errosCampos.estado)}
+              aria-describedby={errosCampos.estado ? 'erro-uf-escola' : undefined}
+              className={`${campoBase} ${errosCampos.estado ? campoErro : campoNormal}`}
+            >
+              <option value="">Selecione a UF</option>
+              {UFS.map((uf) => (
+                <option value={uf} key={uf}>{uf}</option>
+              ))}
+            </select>
+
+            {errosCampos.estado && (
+              <p id="erro-uf-escola" className="mt-1 text-xs text-red-600 dark:text-red-400">{errosCampos.estado}</p>
+            )}
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div>
-              <label htmlFor="uf-escola" className="mb-1 block text-sm font-medium text-ink-900 dark:text-ink-50">
-                Unidade da Federação
-              </label>
-              <span className="mb-1.5 block text-xs text-ink-500 dark:text-ink-400">UF onde você realizou a prova</span>
+          <div>
+            <label htmlFor="nota-escola" className="mb-1.5 block text-sm font-medium text-ink-900 dark:text-ink-50">
+              Sua nota de Matemática
+            </label>
 
-              <select
-                id="uf-escola"
-                value={estado}
-                onChange={(event) => setEstado(event.target.value)}
-                aria-invalid={Boolean(errosCampos.estado)}
-                aria-describedby={errosCampos.estado ? 'erro-uf-escola' : undefined}
-                className={`${campoBase} ${errosCampos.estado ? campoErro : campoNormal}`}
-              >
-                <option value="">Selecione a UF</option>
-                {UFS.map((uf) => (
-                  <option value={uf} key={uf}>{uf}</option>
-                ))}
-              </select>
+            <input
+              id="nota-escola"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={nota}
+              onChange={(event) => setNota(event.target.value)}
+              placeholder="Ex.: 720,5"
+              aria-invalid={Boolean(errosCampos.nota)}
+              aria-describedby={errosCampos.nota ? 'erro-nota-escola ajuda-nota-escola' : 'ajuda-nota-escola'}
+              className={`${campoBase} ${errosCampos.nota ? campoErro : campoNormal}`}
+            />
 
-              {errosCampos.estado && (
-                <p id="erro-uf-escola" className="mt-1 text-xs text-red-600 dark:text-red-400">{errosCampos.estado}</p>
-              )}
-            </div>
+            <p id="ajuda-nota-escola" className="mt-1 text-xs text-ink-500 dark:text-ink-400">
+              Informe um valor entre 0 e 1000 pontos.
+            </p>
 
-            <div>
-              <label htmlFor="nota-escola" className="mb-1 block text-sm font-medium text-ink-900 dark:text-ink-50">
-                Sua nota de Matemática
-              </label>
+            {errosCampos.nota && (
+              <p id="erro-nota-escola" className="mt-1 text-xs text-red-600 dark:text-red-400">{errosCampos.nota}</p>
+            )}
+          </div>
 
-              <input
-                id="nota-escola"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                value={nota}
-                onChange={(event) => setNota(event.target.value)}
-                placeholder="Ex.: 720,5"
-                aria-invalid={Boolean(errosCampos.nota)}
-                aria-describedby={errosCampos.nota ? 'erro-nota-escola ajuda-nota-escola' : 'ajuda-nota-escola'}
-                className={`${campoBase} ${errosCampos.nota ? campoErro : campoNormal}`}
-              />
-
-              <p id="ajuda-nota-escola" className="mt-1 text-xs text-ink-500 dark:text-ink-400">
-                Informe um valor entre 0 e 1000 pontos.
-              </p>
-
-              {errosCampos.nota && (
-                <p id="erro-nota-escola" className="mt-1 text-xs text-red-600 dark:text-red-400">{errosCampos.nota}</p>
-              )}
-            </div>
-
+          <div className="sm:col-span-2 lg:col-span-1">
+            {/* Espaçador com a altura do rótulo, para alinhar o botão aos campos */}
+            <span aria-hidden="true" className="mb-1.5 hidden text-sm lg:block">&nbsp;</span>
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors
-                hover:bg-brand-700 disabled:cursor-wait disabled:opacity-70"
+              className="w-full rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors
+                hover:bg-brand-700 disabled:cursor-wait disabled:opacity-70 lg:w-auto"
             >
               {loading ? 'Calculando análise…' : 'Calcular análise'}
             </button>
-          </form>
-
-          <div className="mt-6 space-y-2 border-t border-ink-200 pt-4 text-xs text-ink-500 dark:border-ink-800 dark:text-ink-400">
-            <h3 className="font-semibold text-ink-700 dark:text-ink-300">Sobre esta consulta</h3>
-            <p>Referência: microdados do ENEM 2025 (INEP). A UF considerada é a do local de prova.</p>
-            <p>A composição por tipo de escola é um indicador agregado da UF, sem ligação individual com a nota informada.</p>
           </div>
-        </aside>
+        </form>
 
-        <section aria-live="polite" aria-busy={loading} className="space-y-6">
-          {erro && (
-            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/40">
-              <strong className="text-red-800 dark:text-red-300">Não foi possível concluir a análise</strong>
-              <p className="mt-1 text-sm text-red-700 dark:text-red-400">{erro}</p>
+        <div className="mt-5 flex flex-col gap-1 border-t border-ink-200 pt-4 text-xs text-ink-500 md:flex-row md:gap-6 dark:border-ink-800 dark:text-ink-400">
+          <p>
+            <strong className="font-semibold text-ink-700 dark:text-ink-300">Referência:</strong> microdados do ENEM 2025
+            (INEP). A UF considerada é a do local de prova.
+          </p>
+          <p>A composição por tipo de escola é um indicador agregado da UF, sem ligação individual com a nota informada.</p>
+        </div>
+      </section>
+
+      <section aria-live="polite" aria-busy={loading} className="mt-10 space-y-6">
+        {erro && (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/40">
+            <strong className="text-red-800 dark:text-red-300">Não foi possível concluir a análise</strong>
+            <p className="mt-1 text-sm text-red-700 dark:text-red-400">{erro}</p>
+          </div>
+        )}
+
+        {!resultado && !erro && !loading && (
+          <div className="rounded-2xl border border-dashed border-ink-300 bg-white p-10 text-center dark:border-ink-700 dark:bg-ink-900">
+            <span className="mx-auto flex size-8 items-center justify-center rounded-full bg-ink-100 text-xs font-bold text-ink-500 dark:bg-ink-800 dark:text-ink-400">
+              02
+            </span>
+            <h2 className="mt-3 font-semibold text-ink-900 dark:text-ink-50">Sua análise aparecerá aqui</h2>
+            <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
+              Escolha a UF e informe sua nota de Matemática para visualizar
+              seu percentil e a composição por tipo de escola.
+            </p>
+          </div>
+        )}
+
+        {loading && (
+          <div role="status" className="flex items-center gap-4 rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+            <span className="size-8 shrink-0 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600 motion-reduce:animate-none dark:border-ink-700" />
+            <div>
+              <strong className="text-ink-900 dark:text-ink-50">Calculando sua análise</strong>
+              <p className="text-sm text-ink-500 dark:text-ink-400">Processando os dados de referência do ENEM 2025…</p>
             </div>
-          )}
+          </div>
+        )}
 
-          {!resultado && !erro && !loading && (
-            <div className="rounded-2xl border border-dashed border-ink-300 bg-white p-10 text-center dark:border-ink-700 dark:bg-ink-900">
-              <span className="mx-auto flex size-8 items-center justify-center rounded-full bg-ink-100 text-xs font-bold text-ink-500 dark:bg-ink-800 dark:text-ink-400">
-                02
-              </span>
-              <h2 className="mt-3 font-semibold text-ink-900 dark:text-ink-50">Sua análise aparecerá aqui</h2>
-              <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
-                Escolha a UF e informe sua nota de Matemática para visualizar
-                seu percentil e a composição por tipo de escola.
+        {resultado && (
+          <>
+            <div>
+              <p className="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400">ANÁLISE CONCLUÍDA</p>
+              <h2 className="mt-1 font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">Resultados da consulta</h2>
+              <p className="text-sm text-ink-500 dark:text-ink-400">
+                Referência: {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
               </p>
             </div>
-          )}
 
-          {loading && (
-            <div role="status" className="flex items-center gap-4 rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
-              <span className="size-8 shrink-0 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600 motion-reduce:animate-none dark:border-ink-700" />
-              <div>
-                <strong className="text-ink-900 dark:text-ink-50">Calculando sua análise</strong>
-                <p className="text-sm text-ink-500 dark:text-ink-400">Processando os dados de referência do ENEM 2025…</p>
-              </div>
-            </div>
-          )}
-
-          {resultado && (
-            <>
-              <div>
-                <p className="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400">ANÁLISE CONCLUÍDA</p>
-                <h2 className="mt-1 font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">Resultados da consulta</h2>
-                <p className="text-sm text-ink-500 dark:text-ink-400">
-                  Referência: {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
-                </p>
-              </div>
-
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <CartaoPercentil desempenho={resultado.desempenho} uf={resultado.estado_referencia} ano={resultado.ano_referencia} />
               <CartaoComposicao composicao={resultado.composicao_escolar} uf={resultado.estado_referencia} />
+            </div>
 
-              <aside className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-ink-800/60">
-                <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">Como interpretar</span>
-                <p className="mt-1 text-ink-600 dark:text-ink-400">
-                  {resultado.nota_metodologica} As duas análises não devem ser interpretadas como comparação de desempenho
-                  entre escolas públicas e privadas.
-                </p>
-              </aside>
-            </>
-          )}
-        </section>
-      </div>
+            <CartaoDetalhamento composicao={resultado.composicao_escolar} uf={resultado.estado_referencia} />
+
+            <aside className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-ink-800/60">
+              <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">Como interpretar</span>
+              <p className="mt-1 text-ink-600 dark:text-ink-400">
+                {resultado.nota_metodologica} As duas análises não devem ser interpretadas como comparação de desempenho
+                entre escolas públicas e privadas.
+              </p>
+            </aside>
+          </>
+        )}
+      </section>
     </div>
   );
 }
