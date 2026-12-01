@@ -3,15 +3,15 @@ import { AREAS_PERFIL, UFS, classeCampo } from '../../auth/perfil';
 function Rotulo({ htmlFor, children, dica }) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block">
-      <span className="text-sm font-medium text-stone-700 dark:text-stone-300">{children}</span>
-      {dica && <span className="ml-1.5 text-xs text-stone-400">{dica}</span>}
+      <span className="text-sm font-medium text-ink-700 dark:text-ink-300">{children}</span>
+      {dica && <span className="ml-1.5 text-xs text-ink-400">{dica}</span>}
     </label>
   );
 }
 
 function Segmentado({ nome, opcoes, valor, onChange }) {
   return (
-    <div role="radiogroup" aria-label={nome} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-stone-900/5 p-1 dark:bg-white/5">
+    <div role="radiogroup" aria-label={nome} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-ink-900/5 p-1 dark:bg-white/5">
       {opcoes.map(([v, rotulo]) => {
         const ativo = String(valor) === String(v);
         return (
@@ -23,8 +23,8 @@ function Segmentado({ nome, opcoes, valor, onChange }) {
             onClick={() => onChange(v)}
             className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
               ativo
-                ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-800 dark:text-stone-50'
-                : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'
+                ? 'bg-white text-ink-900 shadow-sm dark:bg-ink-800 dark:text-ink-50'
+                : 'text-ink-500 hover:text-ink-800 dark:text-ink-400 dark:hover:text-ink-200'
             }`}
           >
             {rotulo}

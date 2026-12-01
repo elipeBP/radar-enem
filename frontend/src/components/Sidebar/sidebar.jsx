@@ -37,8 +37,8 @@ function ItemMenu({ to, label, icon: Icon, n, end, aberto, onClick }) {
       className={({ isActive }) =>
         `group relative flex items-center gap-3 rounded-full px-3 py-2.5 text-[14px] transition-all duration-200 ${
           isActive
-            ? 'bg-paper font-medium text-stone-900 shadow-[0_1px_0_rgba(255,255,255,0.6)_inset]'
-            : 'text-stone-400 hover:bg-white/[0.06] hover:text-stone-100'
+            ? 'bg-paper font-medium text-ink-900 shadow-[0_1px_0_rgba(255,255,255,0.6)_inset]'
+            : 'text-ink-400 hover:bg-white/[0.06] hover:text-ink-100'
         } ${aberto ? '' : 'justify-center'}`
       }
     >
@@ -47,7 +47,7 @@ function ItemMenu({ to, label, icon: Icon, n, end, aberto, onClick }) {
           <Icon className={`size-[18px] shrink-0 ${isActive ? 'text-brand-600' : ''}`} />
           {aberto && <span className="flex-1 truncate">{label}</span>}
           {aberto && n && (
-            <span className={`font-mono text-[10px] ${isActive ? 'text-stone-400' : 'text-stone-600 group-hover:text-stone-500'}`}>
+            <span className={`font-mono text-[10px] ${isActive ? 'text-ink-400' : 'text-ink-500 group-hover:text-ink-400'}`}>
               {n}
             </span>
           )}
@@ -75,7 +75,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
           type="button"
           aria-label="Fechar menu"
           onClick={onFecharMobile}
-          className="fixed inset-0 z-30 bg-stone-950/50 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-30 bg-ink-950/50 backdrop-blur-[2px] md:hidden"
         />
       )}
 
@@ -86,7 +86,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
           md:sticky md:top-0 md:h-screen md:translate-x-0 md:transition-[width] md:duration-300
           ${expandida ? 'w-[284px]' : 'w-[284px] md:w-[92px]'}`}
       >
-        <div className="flex h-full flex-col rounded-[28px] bg-paper-dark px-3 py-4 text-stone-300 shadow-[0_20px_50px_-20px_rgba(15,14,12,0.55)] ring-1 ring-white/[0.06]">
+        <div className="flex h-full flex-col rounded-[28px] bg-marinho-profundo px-3 py-4 text-ink-300 shadow-[0_20px_50px_-20px_rgba(15,14,12,0.55)] ring-1 ring-white/[0.06]">
           <div className={`flex items-center px-1.5 pb-5 ${aberto ? 'justify-between' : 'justify-center'}`}>
             <NavLink to="/" onClick={onFecharMobile} aria-label="Início">
               <Logo mostrarNome={aberto} claro />
@@ -96,7 +96,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
               type="button"
               onClick={onFecharMobile}
               aria-label="Fechar menu"
-              className="rounded-full p-1.5 text-stone-500 hover:bg-white/5 hover:text-white md:hidden"
+              className="rounded-full p-1.5 text-ink-500 hover:bg-white/5 hover:text-white md:hidden"
             >
               <IconX className="size-5" />
             </button>
@@ -106,7 +106,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
             <ItemMenu to="/" end label="Início" icon={IconHome} aberto={aberto} onClick={onFecharMobile} />
 
             {aberto ? (
-              <p className="mb-2 mt-6 px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-stone-600">
+              <p className="mb-2 mt-6 px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
                 Filtros de análise
               </p>
             ) : (
@@ -127,7 +127,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
                 onClick={alternarTema}
                 title={escuro ? 'Tema claro' : 'Tema escuro'}
                 aria-label={escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
-                className={`flex items-center gap-2 rounded-full px-3 py-2 text-[13px] text-stone-400 transition-colors hover:bg-white/[0.06] hover:text-stone-100 ${aberto ? 'flex-1' : ''}`}
+                className={`flex items-center gap-2 rounded-full px-3 py-2 text-[13px] text-ink-400 transition-colors hover:bg-white/[0.06] hover:text-ink-100 ${aberto ? 'flex-1' : ''}`}
               >
                 {escuro ? <IconSun className="size-[18px]" /> : <IconMoon className="size-[18px]" />}
                 {aberto && <span>{escuro ? 'Tema claro' : 'Tema escuro'}</span>}
@@ -140,7 +140,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
                 aria-expanded={expandida}
                 aria-controls="app-sidebar-navigation"
                 title={expandida ? 'Recolher menu' : 'Expandir menu'}
-                className="hidden rounded-full p-2 text-stone-500 transition-colors hover:bg-white/[0.06] hover:text-stone-100 md:block"
+                className="hidden rounded-full p-2 text-ink-500 transition-colors hover:bg-white/[0.06] hover:text-ink-100 md:block"
               >
                 <IconChevronLeft className={`size-[18px] transition-transform duration-300 ${expandida ? '' : 'rotate-180'}`} />
               </button>
@@ -157,8 +157,8 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
                   <Avatar nome={usuario.nome} foto={usuario.perfil?.foto} tamanho="sm" anel={false} />
                   {aberto && (
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-medium text-stone-100">{usuario.nome}</span>
-                      <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-stone-500">
+                      <span className="block truncate text-[13px] font-medium text-paper">{usuario.nome}</span>
+                      <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-ink-500">
                         {usuario.perfil?.uf || '—'} · ENEM {usuario.perfil?.anoEnem}
                       </span>
                     </span>
@@ -170,7 +170,7 @@ function Sidebar({ expandida, onToggleExpandida, aberta, onFecharMobile }) {
                   onClick={handleSair}
                   title="Sair"
                   aria-label="Sair da conta"
-                  className="rounded-full p-2 text-stone-500 transition-colors hover:bg-white/[0.06] hover:text-brand-400"
+                  className="rounded-full p-2 text-ink-500 transition-colors hover:bg-white/[0.06] hover:text-brand-400"
                 >
                   <IconLogout className="size-[18px]" />
                 </button>

@@ -7,39 +7,86 @@
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Identidade do slide da apresentação final: marinho profundo, creme,
+ * laranja-coral de acento e ciano de sinal (os "pontos" do radar).
+ */
 @theme {
-  /* Acento terracota. 600 tem contraste AA (~5:1) com texto branco. */
-  --color-brand-50: #fdf4ef;
-  --color-brand-100: #fbe6db;
-  --color-brand-200: #f6c9b3;
-  --color-brand-300: #efa584;
-  --color-brand-400: #e57a51;
-  --color-brand-500: #d9592c;
-  --color-brand-600: #bf4520;
-  --color-brand-700: #9c3719;
-  --color-brand-800: #7a2c16;
-  --color-brand-900: #5e2413;
-  --color-brand-950: #331109;
+  /* Laranja do slide (#ff6b3d = 500). 600 passa AA (~4,9:1) com branco. */
+  --color-brand-50: #fff3ee;
+  --color-brand-100: #ffe2d6;
+  --color-brand-200: #ffc3a9;
+  --color-brand-300: #ffa07a;
+  --color-brand-400: #ff8457;
+  --color-brand-500: #ff6b3d;
+  --color-brand-600: #c8431b;
+  --color-brand-700: #a23514;
+  --color-brand-800: #7e2a12;
+  --color-brand-900: #5c210f;
+  --color-brand-950: #321006;
 
-  --color-paper: #f4f1ea;
-  --color-paper-dark: #0f0e0c;
+  /* Ciano dos pontos do radar e de "aplicação no ar". */
+  --color-sinal-300: #8be0ff;
+  --color-sinal-400: #4cc9f5;
+  --color-sinal-500: #22b3e6;
+  --color-sinal-600: #0e8fbf;
 
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  /* Neutros puxados para o marinho (substituem os cinzas genéricos). */
+  --color-ink-50: #f5f6fb;
+  --color-ink-100: #eceef7;
+  --color-ink-200: #d8dbec;
+  --color-ink-300: #b6bbd8;
+  --color-ink-400: #8b91b6;
+  --color-ink-500: #666c93;
+  --color-ink-600: #4b5178;
+  --color-ink-700: #363b60;
+  --color-ink-800: #252a4d;
+  --color-ink-900: #171b3d;
+  --color-ink-950: #0d1030;
+
+  --color-paper: #f3efe6;
+  --color-paper-dark: #12153a;
+  --color-marinho-profundo: #0c0f2e;
+
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", monospace;
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
+  --animate-varredura: varredura 4.5s linear infinite;
+  --animate-blip: blip 2.4s ease-out infinite;
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes pulse-soft {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
+  @keyframes varredura {
+    to { transform: rotate(360deg); }
   }
+
+  @keyframes blip {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    80%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+}
+
+/* Títulos no estilo do slide: DM Sans pesada e justa; o destaque é cor, não itálico. */
+.font-display {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.font-display em {
+  font-style: normal;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 :root {
@@ -47,7 +94,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01", "cv11";
 }
 
 * {
@@ -63,22 +109,34 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  @apply bg-paper text-stone-900 dark:bg-paper-dark dark:text-stone-100;
+  @apply bg-paper text-ink-900 dark:bg-paper-dark dark:text-ink-100;
 }
 
-/* Grão sutil de papel -- dá textura sem gradiente "de IA". */
+/*
+ * Fundo: grade fina de radar/carta náutica, bem sutil -- textura de
+ * "instrumento de medição" sem gradiente genérico.
+ */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image:
+    linear-gradient(to right, rgb(23 27 61 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 27 61 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 70% 0%, black 0%, transparent 75%);
 }
 
 .dark body::before {
-  opacity: 0.5;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+}
+
+select option {
+  color: initial;
 }
 
 #root {
@@ -101,10 +159,14 @@ button:disabled {
   cursor: not-allowed;
 }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
+/* Na camada base: fora de @layer, este display:block venceria utilitários
+   como `hidden` e `md:block` em qualquer svg/img. */
+@layer base {
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
 }
 
 .tabular {

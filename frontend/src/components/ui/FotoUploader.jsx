@@ -39,23 +39,23 @@ function FotoUploader({ nome, foto, onChange }) {
         className={`flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed px-6 py-8 transition-colors sm:flex-row ${
           arrastando
             ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-950/30'
-            : 'border-stone-300 dark:border-stone-700'
+            : 'border-ink-300 dark:border-ink-700'
         }`}
       >
         <div className="relative">
           <Avatar nome={nome} foto={foto} tamanho="xl" />
           {processando && (
-            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-stone-900/50">
+            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-ink-900/50">
               <span className="size-6 animate-spin rounded-full border-2 border-white/40 border-t-white" />
             </span>
           )}
         </div>
 
         <div className="text-center sm:text-left">
-          <p className="text-sm font-medium text-stone-900 dark:text-stone-100">
+          <p className="text-sm font-medium text-ink-900 dark:text-ink-100">
             Arraste uma foto aqui
           </p>
-          <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mt-0.5 text-xs text-ink-500 dark:text-ink-400">
             JPG, PNG ou WEBP. Recortamos no centro, em formato quadrado.
           </p>
 
@@ -63,7 +63,7 @@ function FotoUploader({ nome, foto, onChange }) {
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3.5 py-2 text-sm font-medium text-paper hover:bg-stone-800 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-3.5 py-2 text-sm font-medium text-paper hover:bg-ink-800 dark:bg-brand-500 dark:text-ink-950 dark:hover:bg-brand-400"
             >
               <IconCamera className="size-4" />
               {foto ? 'Trocar foto' : 'Escolher foto'}
@@ -73,7 +73,7 @@ function FotoUploader({ nome, foto, onChange }) {
               <button
                 type="button"
                 onClick={() => onChange(null)}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-stone-900/5 hover:text-stone-800 dark:hover:bg-white/5 dark:hover:text-stone-200"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-ink-500 hover:bg-ink-900/5 hover:text-ink-800 dark:hover:bg-white/5 dark:hover:text-ink-200"
               >
                 <IconTrash className="size-4" />
                 Remover

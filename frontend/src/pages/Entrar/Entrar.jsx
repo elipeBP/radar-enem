@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../auth/useAuth';
 import Logo from '../../components/ui/Logo';
-import MapaPulsante from '../../components/MapaInterativo/MapaPulsante';
+import Radar from '../../components/ui/Radar';
 import { IconArrowRight, IconEye, IconEyeOff } from '../../components/icons/Icons';
 
 const CONTA_DEMO = {
@@ -20,10 +20,10 @@ const CONTA_DEMO = {
 };
 
 const campo =
-  'w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-[15px] text-stone-900 ' +
-  'placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:outline-none ' +
-  'focus:ring-4 focus:ring-stone-900/5 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-50 ' +
-  'dark:focus:border-stone-300 dark:focus:ring-white/5';
+  'w-full rounded-xl border border-ink-300 bg-white px-4 py-3 text-[15px] text-ink-900 ' +
+  'placeholder:text-ink-400 transition-colors focus:border-ink-900 focus:outline-none ' +
+  'focus:ring-4 focus:ring-ink-900/5 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-50 ' +
+  'dark:focus:border-ink-300 dark:focus:ring-white/5';
 
 function Entrar() {
   const { usuario, entrar, cadastrar } = useAuth();
@@ -95,30 +95,31 @@ function Entrar() {
   return (
     <div className="flex min-h-screen">
       {/* Painel editorial (desktop) */}
-      <aside className="relative m-3 hidden flex-1 overflow-hidden rounded-[32px] bg-paper-dark p-10 text-stone-100 lg:flex lg:flex-col">
+      <aside className="relative m-3 hidden flex-1 overflow-hidden rounded-[32px] bg-marinho-profundo p-10 text-paper ring-1 ring-white/[0.06] lg:flex lg:flex-col">
         <Logo claro />
 
-        <MapaPulsante className="pointer-events-none absolute right-2 top-6 h-[82%] w-[70%] opacity-90" />
+        <Radar className="pointer-events-none absolute -right-10 top-10 h-[62%] max-h-[520px] text-ink-300" />
 
-        <div className="relative mt-auto max-w-lg">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-stone-500">
-            Microdados oficiais · INEP
-          </p>
-          <h1 className="mt-4 font-display text-[68px] leading-[0.92] tracking-tight">
+        <div className="relative mt-auto max-w-xl">
+          <p className="eyebrow text-brand-500">Projeto Aplicado III · Microdados INEP</p>
+          <h1 className="mt-5 font-display text-[64px] leading-[0.98]">
             Sua nota é um ponto.
             <br />
-            <em className="text-brand-400">Nós mostramos o mapa.</em>
+            <em className="text-brand-500">O Radar mostra onde.</em>
           </h1>
+          <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-300">
+            Contextualize sua nota do ENEM com dados reais — deixando os limites dos dados à vista.
+          </p>
 
           <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-6">
             {[
               ['4,8 mi', 'inscritos em 2025'],
-              ['27', 'unidades da federação'],
+              ['2', 'edições: 2024 e 2025'],
               ['5', 'filtros de análise'],
             ].map(([valor, legenda]) => (
               <div key={legenda}>
-                <dt className="font-mono text-2xl font-medium text-stone-50">{valor}</dt>
-                <dd className="mt-1 text-xs text-stone-500">{legenda}</dd>
+                <dt className="font-display text-3xl text-paper">{valor}</dt>
+                <dd className="mt-1 text-xs text-ink-400">{legenda}</dd>
               </div>
             ))}
           </dl>
@@ -130,16 +131,16 @@ function Entrar() {
         <div className="animate-fade-up w-full max-w-sm">
           <Logo className="mb-12 lg:hidden" />
 
-          <h2 className="font-display text-4xl tracking-tight text-stone-900 dark:text-stone-50">
+          <h2 className="font-display text-4xl tracking-tight text-ink-900 dark:text-ink-50">
             {modo === 'entrar' ? 'Bem-vindo de volta' : 'Crie seu perfil'}
           </h2>
-          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-2 text-sm text-ink-500 dark:text-ink-400">
             {modo === 'entrar'
               ? 'Entre para ver onde sua nota se posiciona no Brasil.'
               : 'Leva menos de um minuto. Seus dados ficam só neste dispositivo.'}
           </p>
 
-          <div role="tablist" className="mt-8 grid grid-cols-2 rounded-xl bg-stone-900/5 p-1 dark:bg-white/5">
+          <div role="tablist" className="mt-8 grid grid-cols-2 rounded-xl bg-ink-900/5 p-1 dark:bg-white/5">
             {[
               ['entrar', 'Entrar'],
               ['cadastrar', 'Criar conta'],
@@ -152,8 +153,8 @@ function Entrar() {
                 onClick={() => trocarModo(valor)}
                 className={`rounded-lg py-2 text-sm font-medium transition-all ${
                   modo === valor
-                    ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-800 dark:text-stone-50'
-                    : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'
+                    ? 'bg-white text-ink-900 shadow-sm dark:bg-ink-800 dark:text-ink-50'
+                    : 'text-ink-500 hover:text-ink-800 dark:text-ink-400 dark:hover:text-ink-200'
                 }`}
               >
                 {rotulo}
@@ -164,7 +165,7 @@ function Entrar() {
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             {modo === 'cadastrar' && (
               <div>
-                <label htmlFor="nome" className="mb-1.5 block text-sm font-medium text-stone-700 dark:text-stone-300">
+                <label htmlFor="nome" className="mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-300">
                   Nome
                 </label>
                 <input id="nome" autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} className={campo} placeholder="Como quer ser chamado" />
@@ -172,14 +173,14 @@ function Entrar() {
             )}
 
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-stone-700 dark:text-stone-300">
+              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-300">
                 E-mail
               </label>
               <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={campo} placeholder="voce@exemplo.com" />
             </div>
 
             <div>
-              <label htmlFor="senha" className="mb-1.5 block text-sm font-medium text-stone-700 dark:text-stone-300">
+              <label htmlFor="senha" className="mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-300">
                 Senha
               </label>
               <div className="relative">
@@ -196,7 +197,7 @@ function Entrar() {
                   type="button"
                   onClick={() => setVerSenha((v) => !v)}
                   aria-label={verSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ink-400 hover:text-ink-700 dark:hover:text-ink-200"
                 >
                   {verSenha ? <IconEyeOff className="size-5" /> : <IconEye className="size-5" />}
                 </button>
@@ -212,29 +213,29 @@ function Entrar() {
             <button
               type="submit"
               disabled={enviando}
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 py-3.5 text-[15px] font-medium text-paper transition-all hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-white"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3.5 text-[15px] font-medium text-paper transition-all hover:bg-ink-800 disabled:opacity-60 dark:bg-brand-500 dark:text-ink-950 dark:hover:bg-brand-400"
             >
               {enviando ? 'Aguarde…' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
               {!enviando && <IconArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />}
             </button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-stone-400">
-            <span className="h-px flex-1 bg-stone-900/10 dark:bg-white/10" />
+          <div className="my-6 flex items-center gap-3 text-xs text-ink-400">
+            <span className="h-px flex-1 bg-ink-900/10 dark:bg-white/10" />
             ou
-            <span className="h-px flex-1 bg-stone-900/10 dark:bg-white/10" />
+            <span className="h-px flex-1 bg-ink-900/10 dark:bg-white/10" />
           </div>
 
           <button
             type="button"
             onClick={entrarComoVisitante}
             disabled={enviando}
-            className="w-full rounded-xl border border-stone-300 py-3 text-sm font-medium text-stone-700 transition-colors hover:border-stone-900 hover:text-stone-900 disabled:opacity-60 dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-300 dark:hover:text-stone-50"
+            className="w-full rounded-xl border border-ink-300 py-3 text-sm font-medium text-ink-700 transition-colors hover:border-ink-900 hover:text-ink-900 disabled:opacity-60 dark:border-ink-700 dark:text-ink-300 dark:hover:border-ink-300 dark:hover:text-ink-50"
           >
             Explorar como visitante
           </button>
 
-          <p className="mt-8 text-center text-xs leading-relaxed text-stone-400">
+          <p className="mt-8 text-center text-xs leading-relaxed text-ink-400">
             Perfis ficam salvos apenas neste navegador — nenhum dado pessoal
             é enviado ao servidor.
           </p>

@@ -1,40 +1,42 @@
 import { useEffect, useState } from 'react';
 
 const CHAVE_ARMAZENAMENTO = 'radar-enem-tema';
+const EVENTO = 'radar-enem:tema';
 
 function lerPreferenciaInicial() {
   try {
-    const salvo = localStorage.getItem(CHAVE_ARMAZENAMENTO);
-    if (salvo === 'escuro' || salvo === 'claro') {
-      return salvo === 'escuro';
-    }
+    return localStorage.getItem(CHAVE_ARMAZENAMENTO) !== 'claro';
   } catch {
-    // localStorage indisponível (modo privado etc.) -- usa a preferência do SO.
+    return true;
   }
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 /**
  * Tema persistido em localStorage, já aplicado no <html> antes do primeiro
  * paint por um script inline em index.html (evita flash do tema errado).
- * Este hook só sincroniza o estado do React com essa classe depois.
+ * O padrão é o marinho da identidade visual. Várias instâncias do hook
+ * (menu, mapa...) ficam sincronizadas por um evento de janela.
  */
 export function useTheme() {
   const [escuro, setEscuro] = useState(lerPreferenciaInicial);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', escuro);
+    function sincronizar(evento) {
+      setEscuro(evento.detail);
+    }
+    window.addEventListener(EVENTO, sincronizar);
+    return () => window.removeEventListener(EVENTO, sincronizar);
+  }, []);
 
+  function alternarTema() {
+    const novo = !escuro;
+    document.documentElement.classList.toggle('dark', novo);
     try {
-      localStorage.setItem(CHAVE_ARMAZENAMENTO, escuro ? 'escuro' : 'claro');
+      localStorage.setItem(CHAVE_ARMAZENAMENTO, novo ? 'escuro' : 'claro');
     } catch {
       // Sem persistência disponível -- o tema ainda funciona nesta sessão.
     }
-  }, [escuro]);
-
-  function alternarTema() {
-    setEscuro((atual) => !atual);
+    window.dispatchEvent(new CustomEvent(EVENTO, { detail: novo }));
   }
 
   return { escuro, alternarTema };

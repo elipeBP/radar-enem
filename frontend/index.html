@@ -4,26 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/radar.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="theme-color" content="#12153a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=DM+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <title>Radar ENEM</title>
     <script>
       // Aplica o tema ANTES do primeiro paint, pra nunca piscar o tema
       // errado (FOUC) -- mesma chave lida por src/hooks/useTheme.js.
+      // Padrão é o marinho da identidade; só fica claro se escolhido.
       (function () {
         try {
-          var salvo = localStorage.getItem("radar-enem-tema");
-          var escuro =
-            salvo === "escuro" ||
-            (!salvo && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (escuro) document.documentElement.classList.add("dark");
+          if (localStorage.getItem("radar-enem-tema") !== "claro") {
+            document.documentElement.classList.add("dark");
+          }
         } catch {
-          // localStorage indisponível (modo privado etc.) -- fica no claro.
+          document.documentElement.classList.add("dark");
         }
       })();
     </script>
