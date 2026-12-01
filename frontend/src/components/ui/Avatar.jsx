@@ -12,7 +12,7 @@ const FUNDOS = [
   'bg-emerald-200 text-emerald-900',
   'bg-sky-200 text-sky-900',
   'bg-rose-200 text-rose-900',
-  'bg-stone-300 text-stone-800',
+  'bg-ink-300 text-ink-800',
 ];
 
 function iniciais(nome = '') {
@@ -30,7 +30,7 @@ function corPorNome(nome = '') {
 }
 
 function Avatar({ nome, foto, tamanho = 'md', anel = true, className = '' }) {
-  const contorno = anel ? 'ring-2 ring-white/70 dark:ring-stone-900/70' : '';
+  const contorno = anel ? 'ring-2 ring-white/70 dark:ring-ink-900/70' : '';
   const base = `${TAMANHOS[tamanho]} shrink-0 rounded-full ${contorno} ${className}`;
 
   if (foto) {

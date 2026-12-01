@@ -35,10 +35,10 @@ export function temTodasAsNotas(usuario) {
 }
 
 export const classeCampo =
-  'w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-[15px] text-stone-900 ' +
-  'placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:outline-none ' +
-  'focus:ring-4 focus:ring-stone-900/5 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-50 ' +
-  'dark:focus:border-stone-300 dark:focus:ring-white/5';
+  'w-full rounded-xl border border-ink-300 bg-white px-4 py-3 text-[15px] text-ink-900 ' +
+  'placeholder:text-ink-400 transition-colors focus:border-ink-900 focus:outline-none ' +
+  'focus:ring-4 focus:ring-ink-900/5 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-50 ' +
+  'dark:focus:border-ink-300 dark:focus:ring-white/5';
 
 export function notasValidas(notas) {
   return Object.values(notas).every((v) => {

@@ -7,6 +7,7 @@ import StatusBadge from '../../components/StatusBadge/statusBadge';
 import ResultadoGenero from '../../components/ResultadoGenero/ResultadoGenero';
 import FiltrosDashboard from '../../components/FiltrosDashboard/FiltrosDashboard';
 import { checkApiHealth, consultarGenero } from '../../services/api';
+import { pct, registrarConsulta } from '../../auth/historico';
 
 function Genero() {
   const { usuario } = useAuth();
@@ -50,7 +51,13 @@ function Genero() {
         notaMatematica: notaMatematica === '' ? null : Number(notaMatematica),
       });
 
-      setResultado(resposta?.dados ?? resposta);
+      const dados = resposta?.dados ?? resposta;
+      setResultado(dados);
+      registrarConsulta(usuario?.email, {
+        rota: '/genero',
+        filtro: 'Trilha de Gênero',
+        resumo: `Percentil ${pct(dados.percentil_usuario)} em Matemática · ${(dados.estados_referencia ?? estados).join(', ')} · ${dados.ano_referencia ?? ano}`,
+      });
     } catch (err) {
       setError(err?.message || 'Ocorreu um erro ao consultar os dados.');
     } finally {
@@ -84,10 +91,10 @@ function Genero() {
 
       <div className="mt-10">
         <div className="mb-4">
-          <h2 className="font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">
+          <h2 className="font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">
             Resultados da consulta
           </h2>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
+          <p className="text-sm text-ink-500 dark:text-ink-400">
             Os indicadores abaixo são atualizados após uma consulta.
           </p>
         </div>

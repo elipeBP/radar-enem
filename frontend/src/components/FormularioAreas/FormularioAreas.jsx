@@ -54,7 +54,7 @@ export default function FormularioAreas({ onConsultar, carregando, valoresInicia
 function CampoNota({ label, name, value, onChange }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
+      <label htmlFor={name} className="mb-1.5 block text-xs font-semibold text-ink-500 dark:text-ink-400">
         {label}
       </label>
 
@@ -69,9 +69,9 @@ function CampoNota({ label, name, value, onChange }) {
         step="0.1"
         required
         placeholder="0 a 1000"
-        className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900
-          focus:border-stone-900 focus:outline-none focus:ring-4 focus:ring-stone-900/5 dark:focus:border-stone-300
-          dark:border-stone-700 dark:bg-stone-800 dark:text-stone-50"
+        className="w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-900
+          focus:border-ink-900 focus:outline-none focus:ring-4 focus:ring-ink-900/5 dark:focus:border-ink-300
+          dark:border-ink-700 dark:bg-ink-800 dark:text-ink-50"
       />
     </div>
   );

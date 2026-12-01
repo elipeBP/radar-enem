@@ -2,7 +2,7 @@
 function ResultadoGenero({ resultado, loading, error }) {
   if (loading) {
     return (
-      <div role="status" className="rounded-[22px] border border-stone-900/10 bg-white/80 p-8 text-center text-stone-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-400">
+      <div role="status" className="rounded-[22px] border border-ink-900/10 bg-white/80 p-8 text-center text-ink-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-ink-400">
         Consultando os dados...
       </div>
     );
@@ -21,11 +21,11 @@ function ResultadoGenero({ resultado, loading, error }) {
 
   if (!resultado) {
     return (
-      <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center dark:border-stone-700 dark:bg-stone-900">
-        <h3 className="font-semibold text-stone-900 dark:text-stone-50">
+      <section className="rounded-2xl border border-dashed border-ink-300 bg-white p-8 text-center dark:border-ink-700 dark:bg-ink-900">
+        <h3 className="font-semibold text-ink-900 dark:text-ink-50">
           Nenhuma consulta realizada
         </h3>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
           Configure os filtros e clique em Consultar dados para visualizar os
           resultados.
         </p>
@@ -42,19 +42,19 @@ function ResultadoGenero({ resultado, loading, error }) {
 
   return (
     <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
-        <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+      <article className="rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+        <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">
           Percentil do usuário
         </span>
 
         <div className="mt-2 flex items-baseline gap-1">
-          <span className="text-5xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
+          <span className="text-5xl font-semibold tracking-[-0.03em] tabular text-ink-900 dark:text-ink-50">
             {percentilValido.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
           </span>
-          <span className="text-lg font-semibold text-stone-400 dark:text-stone-500">º</span>
+          <span className="text-lg font-semibold text-ink-400 dark:text-ink-500">º</span>
         </div>
 
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
           Seu desempenho em relação ao grupo filtrado.
         </p>
 
@@ -66,12 +66,12 @@ function ResultadoGenero({ resultado, loading, error }) {
           aria-valuenow={percentilValido}
           className="mt-4"
         >
-          <div className="flex justify-between text-xs text-stone-400 dark:text-stone-500">
+          <div className="flex justify-between text-xs text-ink-400 dark:text-ink-500">
             <span>0</span>
             <span>100</span>
           </div>
 
-          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
             <div
               className="h-full rounded-full bg-brand-600 transition-[width] duration-300 motion-reduce:transition-none"
               style={{ width: `${percentilValido}%` }}
@@ -80,12 +80,12 @@ function ResultadoGenero({ resultado, loading, error }) {
         </div>
       </article>
 
-      <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
-        <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+      <article className="rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+        <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">
           Média do grupo filtrado
         </span>
 
-        <p className="mt-2 text-5xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
+        <p className="mt-2 text-5xl font-semibold tracking-[-0.03em] tabular text-ink-900 dark:text-ink-50">
           {mediaGrupo == null
             ? '—'
             : Number.isFinite(Number(mediaGrupo))
@@ -93,7 +93,7 @@ function ResultadoGenero({ resultado, loading, error }) {
               : '—'}
         </p>
 
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
           Média calculada para os critérios selecionados.
         </p>
       </article>
