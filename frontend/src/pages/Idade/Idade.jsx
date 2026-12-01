@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/useAuth';
 import { notaInicial, ufInicial } from '../../auth/perfil';
 import PageHeader from '../../components/ui/PageHeader';
 import { consultarFaixaEtaria } from '../../services/api';
+import { pct, registrarConsulta } from '../../auth/historico';
 
 const estadosBrasil = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
@@ -12,9 +13,9 @@ const estadosBrasil = [
 ];
 
 const campoClasses =
-  'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 ' +
-  'focus:border-stone-900 focus:outline-none focus:ring-4 focus:ring-stone-900/5 dark:focus:border-stone-300 ' +
-  'dark:border-stone-700 dark:bg-stone-800 dark:text-stone-50';
+  'w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-900 ' +
+  'focus:border-ink-900 focus:outline-none focus:ring-4 focus:ring-ink-900/5 dark:focus:border-ink-300 ' +
+  'dark:border-ink-700 dark:bg-ink-800 dark:text-ink-50';
 
 function formatarNumero(valor, casas = 2) {
   if (valor == null || !Number.isFinite(Number(valor))) {
@@ -48,7 +49,13 @@ function Idade() {
 
     try {
       const resposta = await consultarFaixaEtaria({ estado, nota_matematica: notaNumerica });
-      setResultado(resposta?.dados ?? resposta);
+      const dados = resposta?.dados ?? resposta;
+      setResultado(dados);
+      registrarConsulta(usuario?.email, {
+        rota: '/idade',
+        filtro: 'Faixa Etária',
+        resumo: `Percentil ${pct(dados.desempenho.percentil_usuario)} em Matemática · ${dados.estado_referencia}`,
+      });
     } catch (error) {
       setErro(error?.message || 'Não foi possível consultar os dados.');
     } finally {
@@ -73,12 +80,12 @@ function Idade() {
 
       <form
         onSubmit={handleConsultar}
-        className="mt-8 grid grid-cols-1 gap-4 rounded-[22px] border border-stone-900/10 bg-white/80 p-6
+        className="mt-8 grid grid-cols-1 gap-4 rounded-[22px] border border-ink-900/10 bg-white/80 p-6
           sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_auto] lg:items-end
           dark:border-white/10 dark:bg-white/[0.03]"
       >
         <div>
-          <label htmlFor="idade-estado" className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
+          <label htmlFor="idade-estado" className="mb-1.5 block text-xs font-semibold text-ink-500 dark:text-ink-400">
             Estado (UF)
           </label>
           <select id="idade-estado" className={campoClasses} value={estado} onChange={(e) => setEstado(e.target.value)}>
@@ -89,7 +96,7 @@ function Idade() {
         </div>
 
         <div>
-          <label htmlFor="idade-nota" className="mb-1.5 block text-xs font-semibold text-stone-500 dark:text-stone-400">
+          <label htmlFor="idade-nota" className="mb-1.5 block text-xs font-semibold text-ink-500 dark:text-ink-400">
             Sua nota em Matemática
           </label>
           <input
@@ -123,7 +130,7 @@ function Idade() {
       )}
 
       {loading && (
-        <p role="status" className="mt-6 text-stone-500 dark:text-stone-400">
+        <p role="status" className="mt-6 text-ink-500 dark:text-ink-400">
           Calculando os indicadores...
         </p>
       )}
@@ -131,39 +138,39 @@ function Idade() {
       {resultado && !loading && (
         <div aria-live="polite" className="mt-10">
           <div className="mb-4">
-            <h2 className="font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">Resultado da análise</h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
+            <h2 className="font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">Resultado da análise</h2>
+            <p className="text-sm text-ink-500 dark:text-ink-400">
               {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
-              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Percentil (Matemática)</span>
-              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
+            <article className="rounded-[22px] border border-ink-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">Percentil (Matemática)</span>
+              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-ink-900 dark:text-ink-50">
                 {formatarNumero(desempenho.percentil_usuario)}%
               </strong>
-              <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+              <p className="mt-2 text-sm text-ink-500 dark:text-ink-400">
                 Sua posição entre as notas válidas da UF.
               </p>
             </article>
 
-            <article className="rounded-[22px] border border-stone-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
-              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Z-Score</span>
-              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-stone-900 dark:text-stone-50">
+            <article className="rounded-[22px] border border-ink-900/10 bg-white/80 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">Z-Score</span>
+              <strong className="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular text-ink-900 dark:text-ink-50">
                 {desempenho.zscore_usuario == null ? '—' : formatarNumero(desempenho.zscore_usuario, 4)}
               </strong>
-              <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+              <p className="mt-2 text-sm text-ink-500 dark:text-ink-400">
                 {desempenho.observacao_zscore || 'Distância em desvios-padrão em relação à média da UF.'}
               </p>
             </article>
           </div>
 
-          <div className="mt-8 rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
-            <h3 className="font-semibold text-stone-900 dark:text-stone-50">
+          <div className="mt-8 rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+            <h3 className="font-semibold text-ink-900 dark:text-ink-50">
               Composição por faixa etária — {resultado.estado_referencia}
             </h3>
-            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
               {formatarNumero(composicao.total_validos, 0)} de {formatarNumero(composicao.total_inscritos, 0)} inscritos com faixa etária classificada.
             </p>
 
@@ -172,11 +179,11 @@ function Idade() {
                 .filter((c) => c.quantidade > 0)
                 .map((categoria) => (
                   <li key={categoria.codigo}>
-                    <div className="mb-1 flex justify-between text-sm text-stone-700 dark:text-stone-300">
+                    <div className="mb-1 flex justify-between text-sm text-ink-700 dark:text-ink-300">
                       <span>{categoria.rotulo}</span>
                       <span className="font-medium">{formatarNumero(categoria.percentual_validos)}%</span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
                       <div
                         className="h-full rounded-full bg-brand-600 transition-[width] duration-300 motion-reduce:transition-none"
                         style={{ width: `${(categoria.quantidade / maiorQuantidade) * 100}%` }}
@@ -187,7 +194,7 @@ function Idade() {
             </ul>
           </div>
 
-          <p className="mt-6 text-xs text-stone-500 dark:text-stone-500">
+          <p className="mt-6 text-xs text-ink-500 dark:text-ink-500">
             {resultado.nota_metodologica}
           </p>
         </div>

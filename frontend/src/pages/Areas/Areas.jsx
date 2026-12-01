@@ -6,6 +6,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import FormularioAreas from '../../components/FormularioAreas/FormularioAreas';
 import ResultadoAreas from '../../components/ResultadoAreas/ResultadoAreas';
 import { consultarAreas } from '../../services/api';
+import { registrarConsulta } from '../../auth/historico';
 
 function Areas() {
   const { usuario } = useAuth();
@@ -29,6 +30,11 @@ function Areas() {
     try {
       const resposta = await consultarAreas(notas);
       setResultado(resposta.dados);
+      registrarConsulta(usuario?.email, {
+        rota: '/areas',
+        filtro: 'Nota × Área',
+        resumo: `Mais forte: ${resposta.dados.area_mais_forte} · mais fraca: ${resposta.dados.area_mais_fraca}`,
+      });
     } catch (error) {
       setErro(error?.message || 'Não foi possível realizar a análise. Tente novamente.');
     } finally {
@@ -45,12 +51,12 @@ function Areas() {
         descricao="Compare seu desempenho nas áreas do ENEM, identifique seus pontos fortes e visualize como seus resultados se posicionam em relação à distribuição nacional."
       />
 
-      <section aria-labelledby="areas-form-title" className="mt-8 rounded-[22px] border border-stone-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+      <section aria-labelledby="areas-form-title" className="mt-8 rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]">
         <div className="mb-5">
-          <h2 id="areas-form-title" className="font-display text-2xl text-stone-900 dark:text-stone-50">
+          <h2 id="areas-form-title" className="font-display text-2xl text-ink-900 dark:text-ink-50">
             Informe suas notas
           </h2>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
+          <p className="text-sm text-ink-500 dark:text-ink-400">
             Já trouxemos as do seu perfil — ajuste à vontade antes de analisar.
           </p>
         </div>
@@ -71,10 +77,10 @@ function Areas() {
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">
               Análise concluída
             </p>
-            <h2 className="mt-1 font-display text-3xl tracking-tight text-stone-900 dark:text-stone-50">
+            <h2 className="mt-1 font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">
               Seu desempenho por área
             </h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
+            <p className="text-sm text-ink-500 dark:text-ink-400">
               Consulte os percentis, compare as áreas e observe a dispersão entre seus resultados.
             </p>
           </div>
