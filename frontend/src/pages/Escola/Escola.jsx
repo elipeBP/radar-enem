@@ -101,10 +101,10 @@ function SalaDeCem({ percentil, valido, uf }) {
             <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-600 dark:bg-brand-400" /> Você
           </li>
           <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-200 dark:bg-brand-900" /> Nota abaixo da sua
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-200 dark:bg-brand-900" /> Atrás de você
           </li>
           <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-ink-200 dark:bg-ink-700" /> Nota igual ou acima
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-ink-200 dark:bg-ink-700" /> À sua frente
           </li>
         </ul>
         <p className="mt-3 text-xs text-ink-400 dark:text-ink-500">
@@ -452,10 +452,12 @@ async function copiarTexto(texto) {
   campo.style.position = 'fixed';
   campo.style.opacity = '0';
   document.body.appendChild(campo);
-  campo.select();
-  const ok = document.execCommand('copy');
-  campo.remove();
-  if (!ok) throw new Error('copy failed');
+  try {
+    campo.select();
+    if (!document.execCommand('copy')) throw new Error('copy failed');
+  } finally {
+    campo.remove();
+  }
 }
 
 function BotaoCopiarResultado({ resultado }) {
