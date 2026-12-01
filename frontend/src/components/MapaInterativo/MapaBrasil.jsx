@@ -8,73 +8,7 @@ import {
 
 import { useTheme } from '../../hooks/useTheme';
 import { IconPin } from '../icons/Icons';
-
-const GEO_URL = '/data/estados.geojson';
-
-const UFS_BRASIL = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF',
-  'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
-  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS',
-  'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-];
-
-function obterUF(geografia) {
-  const propriedades = geografia.properties ?? {};
-
-  const sigla =
-    propriedades.sigla ??
-    propriedades.SIGLA ??
-    propriedades.uf ??
-    propriedades.UF ??
-    String(propriedades['hc-key'] ?? '').replace(/^br-/i, '');
-
-  return String(sigla).toUpperCase();
-}
-
-function obterNome(geografia) {
-  const propriedades = geografia.properties ?? {};
-
-  return (
-    propriedades.nome ??
-    propriedades.NOME ??
-    propriedades.name ??
-    obterUF(geografia)
-  );
-}
-
-function corrigirOrientacaoParaD3(geometria) {
-  if (!geometria) {
-    return geometria;
-  }
-
-  if (geometria.type === 'Polygon') {
-    return {
-      ...geometria,
-      coordinates: geometria.coordinates.map((anel) => [...anel].reverse()),
-    };
-  }
-
-  if (geometria.type === 'MultiPolygon') {
-    return {
-      ...geometria,
-      coordinates: geometria.coordinates.map((poligono) =>
-        poligono.map((anel) => [...anel].reverse()),
-      ),
-    };
-  }
-
-  return geometria;
-}
-
-function corrigirGeoJSONParaD3(dados) {
-  return {
-    ...dados,
-    features: dados.features.map((feature) => ({
-      ...feature,
-      geometry: corrigirOrientacaoParaD3(feature.geometry),
-    })),
-  };
-}
+import { UFS_BRASIL, carregarGeoJSONBrasil, obterNome, obterUF } from '../../utils/geo';
 
 function MapaBrasil({ estados, setEstados }) {
   const [dadosMapa, setDadosMapa] = useState(null);
@@ -89,26 +23,7 @@ function MapaBrasil({ estados, setEstados }) {
       setErroMapa('');
 
       try {
-        const resposta = await fetch(GEO_URL);
-
-        if (!resposta.ok) {
-          throw new Error(`Falha ao carregar GeoJSON: HTTP ${resposta.status}`);
-        }
-
-        const dados = await resposta.json();
-
-        if (
-          dados.type !== 'FeatureCollection' ||
-          !Array.isArray(dados.features) ||
-          dados.features.length === 0
-        ) {
-          throw new Error('O arquivo não contém uma coleção válida de estados.');
-        }
-
-        const dadosCorrigidos = corrigirGeoJSONParaD3(dados);
-        setDadosMapa(dadosCorrigidos);
-
-        console.log(`[MapaBrasil] ${dadosCorrigidos.features.length} estados carregados.`);
+        setDadosMapa(await carregarGeoJSONBrasil());
       } catch (error) {
         console.error('[MapaBrasil] Erro ao carregar mapa:', error);
         setErroMapa('Não foi possível processar o mapa do Brasil. Consulte o Console para verificar o erro.');
@@ -142,9 +57,9 @@ function MapaBrasil({ estados, setEstados }) {
 
   // Cores do mapa: inline porque react-simple-maps só aceita prop `fill`/
   // `stroke`, não classe CSS -- precisam reagir ao dark mode manualmente.
-  const corSelecionado = '#2563eb'; // brand-600, bom contraste nos dois temas
-  const corDisponivel = escuro ? '#334155' : '#cbd5e1'; // slate-700 / slate-300
-  const corTraco = escuro ? '#0f172a' : '#f8fafc'; // slate-900 / slate-50
+  const corSelecionado = escuro ? '#e57a51' : '#bf4520'; // brand-400 / brand-600
+  const corDisponivel = escuro ? '#44403c' : '#d6d3d1'; // stone-700 / stone-300
+  const corTraco = escuro ? '#1c1917' : '#ffffff'; // stone-900 / branco do cartão
 
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
@@ -155,30 +70,30 @@ function MapaBrasil({ estados, setEstados }) {
           </span>
 
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-50">
               Clique no mapa para selecionar os estados desejados
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
               Selecione uma ou mais UFs. Clique novamente em um estado para
               removê-lo da seleção.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 text-sm text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-2 text-sm text-stone-600 dark:text-stone-400">
           <span className="inline-flex items-center gap-2">
             <i className="size-2.5 rounded-full bg-brand-600" />
             Estados selecionados
           </span>
           <span className="inline-flex items-center gap-2">
-            <i className="size-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+            <i className="size-2.5 rounded-full bg-stone-300 dark:bg-stone-600" />
             Estados disponíveis
           </span>
         </div>
 
-        <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800/60">
-          <span className="text-slate-500 dark:text-slate-400">Estados selecionados</span>
-          <strong className="text-slate-900 dark:text-white">
+        <div className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-sm dark:bg-stone-800/60">
+          <span className="text-stone-500 dark:text-stone-400">Estados selecionados</span>
+          <strong className="text-stone-900 dark:text-stone-50">
             {estados.length} de {UFS_BRASIL.length}
           </strong>
         </div>
@@ -188,9 +103,9 @@ function MapaBrasil({ estados, setEstados }) {
             type="button"
             onClick={selecionarTodos}
             disabled={estados.length === UFS_BRASIL.length}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700
-              transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50
-              dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700
+              transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50
+              dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
           >
             Selecionar todos
           </button>
@@ -199,9 +114,9 @@ function MapaBrasil({ estados, setEstados }) {
             type="button"
             onClick={limparSelecao}
             disabled={estados.length === 0}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700
-              transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50
-              dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700
+              transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50
+              dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
           >
             Limpar seleção
           </button>
@@ -210,13 +125,13 @@ function MapaBrasil({ estados, setEstados }) {
 
       <div className="min-w-0">
         <div className="mb-3 flex items-center justify-between">
-          <span className="font-semibold text-slate-900 dark:text-white">
+          <span className="font-semibold text-stone-900 dark:text-stone-50">
             {estadoEmFoco
               ? `${estadoEmFoco.nome} (${estadoEmFoco.uf})`
               : 'Brasil · Unidades da Federação'}
           </span>
 
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-stone-500 dark:text-stone-400">
             {estadoEmFoco
               ? estados.includes(estadoEmFoco.uf)
                 ? 'Selecionado'
@@ -226,7 +141,7 @@ function MapaBrasil({ estados, setEstados }) {
         </div>
 
         {carregandoMapa && (
-          <div role="status" className="grid h-72 place-items-center text-sm text-slate-500 dark:text-slate-400">
+          <div role="status" className="grid h-72 place-items-center text-sm text-stone-500 dark:text-stone-400">
             Carregando mapa do Brasil…
           </div>
         )}
