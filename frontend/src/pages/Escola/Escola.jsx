@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '../../auth/useAuth';
 import { notaInicial } from '../../auth/perfil';
 import PageHeader from '../../components/ui/PageHeader';
+import GradeCem from '../../components/ui/GradeCem';
+import { distribuirEmCem } from '../../utils/distribuirEmCem';
+import NumeroAnimado from '../../components/ui/NumeroAnimado';
 import { consultarEscola } from '../../services/api';
 import { pct, registrarConsulta } from '../../auth/historico';
 
@@ -62,7 +65,56 @@ function validarCampos(estado, notaTexto) {
   return erros;
 }
 
-const cardClasses = 'rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]';
+const MARCOS_PERCENTIL = [
+  { valor: 25, rotulo: '25' },
+  { valor: 50, rotulo: 'mediana' },
+  { valor: 75, rotulo: '75' },
+];
+
+function SalaDeCem({ percentil, valido, uf }) {
+  if (!valido) return null;
+
+  // Quantos, de cada 100, ficaram abaixo da sua nota. A sua cadeira é a seguinte.
+  const atras = Math.min(Math.max(Math.floor(percentil), 0), 99);
+  const cores = Array.from({ length: 100 }, (_, indice) => {
+    if (indice < atras) return 'bg-brand-200 dark:bg-brand-900';
+    if (indice === atras) return 'bg-brand-600 ring-2 ring-brand-600/30 ring-offset-1 ring-offset-white dark:bg-brand-400 dark:ring-offset-ink-900';
+    return 'bg-ink-100 dark:bg-ink-800';
+  });
+
+  return (
+    <div className="mt-6 flex flex-col gap-5 rounded-xl border border-ink-200 p-4 sm:flex-row sm:items-center dark:border-ink-800">
+      <GradeCem
+        cores={cores}
+        rotulo={`Grade de 100 candidatos: você ficaria à frente de ${atras} deles.`}
+        className="w-full max-w-[168px] shrink-0 self-center"
+      />
+      <div>
+        <h3 className="text-xs font-semibold text-ink-500 dark:text-ink-400">Numa sala com 100 candidatos</h3>
+        <p className="mt-1 text-sm text-ink-600 dark:text-ink-400">
+          Se 100 pessoas que fizeram a prova em {uf} estivessem na mesma sala, você ficaria à frente de{' '}
+          <strong className="text-ink-900 dark:text-ink-50">{atras}</strong> delas.
+        </p>
+        <ul className="mt-3 space-y-1 text-xs text-ink-500 dark:text-ink-400">
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-600 dark:bg-brand-400" /> Você
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-200 dark:bg-brand-900" /> Nota abaixo da sua
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-ink-100 dark:bg-ink-800" /> Nota igual ou acima
+          </li>
+        </ul>
+        <p className="mt-3 text-xs text-ink-400 dark:text-ink-500">
+          Arredondado de {formatarNumero(percentil)}%. Notas iguais à sua contam pela metade.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const cardClasses ='rounded-[22px] border border-ink-900/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/[0.03]';
 
 function CartaoPercentil({ desempenho, uf, ano }) {
   if (!desempenho) return null;
@@ -94,7 +146,11 @@ function CartaoPercentil({ desempenho, uf, ano }) {
         <div>
           <span className="text-xs font-semibold text-ink-500 dark:text-ink-400">Seu percentil</span>
           <p className="mt-1 flex items-baseline gap-1">
-            <span className="text-5xl font-semibold tracking-[-0.03em] tabular text-ink-900 dark:text-ink-50">{formatarNumero(desempenho.percentil_usuario)}</span>
+            <NumeroAnimado
+              valor={desempenho.percentil_usuario}
+              formatar={(v) => formatarNumero(v)}
+              className="text-5xl font-semibold tracking-[-0.03em] tabular text-ink-900 dark:text-ink-50"
+            />
             <span className="text-lg font-semibold text-ink-400 dark:text-ink-500">º</span>
           </p>
           <span className="text-xs text-ink-500 dark:text-ink-400">Escala de 0 a 100</span>
@@ -107,27 +163,53 @@ function CartaoPercentil({ desempenho, uf, ano }) {
         </div>
       </div>
 
-      <div className="mt-5">
-        <div className="flex justify-between text-xs text-ink-400 dark:text-ink-500">
-          <span>0</span>
-          <span>100</span>
+      <div className="mt-6">
+        {/* Marcador "você" acima da barra */}
+        <div className="relative h-6" aria-hidden="true">
+          {percentilValido && (
+            <span
+              className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-[11px] font-bold text-brand-600 dark:text-brand-400"
+              style={{ left: `${Math.min(Math.max(largura, 4), 96)}%` }}
+            >
+              você
+              <span className="size-0 border-x-4 border-t-[5px] border-x-transparent border-t-brand-600 dark:border-t-brand-400" />
+            </span>
+          )}
         </div>
-        <div
-          role="progressbar"
-          aria-label="Percentil da nota informada"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={largura}
-          className="mt-1 h-2 w-full overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800"
-        >
-          <div className="h-full rounded-full bg-brand-600 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${largura}%` }} />
+
+        <div className="relative mt-1">
+          <div
+            role="progressbar"
+            aria-label="Percentil da nota informada"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={largura}
+            className="h-2.5 w-full overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800"
+          >
+            <div className="h-full rounded-full bg-brand-600 transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{ width: `${largura}%` }} />
+          </div>
+          {MARCOS_PERCENTIL.map((marco) => (
+            <span
+              key={marco.valor}
+              aria-hidden="true"
+              className="absolute -top-0.5 h-3.5 w-px bg-white/80 dark:bg-ink-950/80"
+              style={{ left: `${marco.valor}%` }}
+            />
+          ))}
+        </div>
+
+        <div className="relative mt-1.5 h-4 text-[11px] text-ink-400 dark:text-ink-500" aria-hidden="true">
+          <span className="absolute left-0">0</span>
+          {MARCOS_PERCENTIL.map((marco) => (
+            <span key={marco.valor} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${marco.valor}%` }}>
+              {marco.rotulo}
+            </span>
+          ))}
+          <span className="absolute right-0">100</span>
         </div>
       </div>
 
-      <p className="mt-4 text-sm text-ink-600 dark:text-ink-400">
-        Cerca de <strong className="text-ink-900 dark:text-ink-50">{formatarNumero(desempenho.percentil_usuario)}%</strong> das
-        notas válidas de Matemática de quem fez a prova em {uf} são inferiores à sua. Notas iguais à sua contam pela metade.
-      </p>
+      <SalaDeCem percentil={valorPercentil} valido={percentilValido} uf={uf} />
 
       <div className="mt-5 border-t border-ink-200 pt-4 dark:border-ink-800">
         <h3 className="text-xs font-semibold text-ink-500 dark:text-ink-400">Base e metodologia</h3>
@@ -157,9 +239,20 @@ function CartaoComposicao({ composicao, uf }) {
 
   const categorias = composicao.categorias ?? [];
 
-  const descricaoBarra = categorias
-    .map((categoria) => `${categoria.rotulo}: ${formatarNumero(categoria.percentual_validos)}%`)
-    .join('; ');
+  const celulasPorCategoria = distribuirEmCem(categorias.map((categoria) => categoria.percentual_validos));
+  const coresGrade = categorias.flatMap((categoria, indice) =>
+    Array(celulasPorCategoria[indice]).fill(CORES_CATEGORIA[categoria.chave] ?? 'bg-ink-400'),
+  );
+  while (coresGrade.length < 100) coresGrade.push('bg-ink-100 dark:bg-ink-800');
+
+  const descricaoGrade = categorias
+    .map((categoria, indice) => `${celulasPorCategoria[indice]} ${categoria.rotulo.toLowerCase()}`)
+    .join(', ');
+
+  const indicePublica = categorias.findIndex((categoria) => categoria.chave === 'publica');
+  const fraseGrade = indicePublica >= 0
+    ? `De cada 100 alunos com escola identificada em ${uf}, ${celulasPorCategoria[indicePublica]} vieram da rede pública.`
+    : '';
 
   return (
     <article aria-labelledby="titulo-composicao" className={`h-full ${cardClasses}`}>
@@ -211,33 +304,30 @@ function CartaoComposicao({ composicao, uf }) {
 
         {categorias.length > 0 ? (
           <>
-            <div
-              role="img"
-              aria-label={`Distribuição entre participantes válidos: ${descricaoBarra}`}
-              className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800"
-            >
-              {categorias.map((categoria) => {
-                const percentual = Number(categoria.percentual_validos);
-                const largura = Number.isFinite(percentual) ? Math.min(Math.max(percentual, 0), 100) : 0;
-                return (
-                  <span
-                    key={categoria.chave}
-                    className={CORES_CATEGORIA[categoria.chave] ?? 'bg-ink-400'}
-                    style={{ width: `${largura}%` }}
-                  />
-                );
-              })}
-            </div>
+            <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
+              <GradeCem
+                forma="quadrado"
+                cores={coresGrade}
+                rotulo={`De cada 100 registros válidos: ${descricaoGrade}`}
+                className="w-full max-w-[168px] shrink-0 self-center"
+              />
 
-            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-              {categorias.map((categoria) => (
-                <li key={categoria.chave} className="flex items-center gap-2 text-sm">
-                  <span className={`size-2.5 rounded-full ${CORES_LEGENDA[categoria.chave] ?? 'bg-ink-400'}`} aria-hidden="true" />
-                  <span className="text-ink-600 dark:text-ink-400">{categoria.rotulo}</span>
-                  <strong className="text-ink-900 dark:text-ink-50">{formatarNumero(categoria.percentual_validos)}%</strong>
-                </li>
-              ))}
-            </ul>
+              <div>
+                {fraseGrade && (
+                  <p className="text-sm text-ink-600 dark:text-ink-400">{fraseGrade}</p>
+                )}
+                <ul className="mt-3 space-y-1.5">
+                  {categorias.map((categoria, indice) => (
+                    <li key={categoria.chave} className="flex items-center gap-2 text-sm">
+                      <span className={`size-2.5 rounded-[3px] ${CORES_LEGENDA[categoria.chave] ?? 'bg-ink-400'}`} aria-hidden="true" />
+                      <span className="text-ink-600 dark:text-ink-400">{categoria.rotulo}</span>
+                      <strong className="text-ink-900 dark:text-ink-50">{formatarNumero(categoria.percentual_validos)}%</strong>
+                      <span className="text-xs text-ink-400 dark:text-ink-500">({celulasPorCategoria[indice]} de 100)</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </>
         ) : (
           <p className="mt-4 text-sm text-ink-500 dark:text-ink-400">Não há categorias válidas disponíveis para esta UF.</p>
@@ -325,6 +415,80 @@ function CartaoDetalhamento({ composicao, uf }) {
         </div>
       </section>
     </article>
+  );
+}
+
+async function copiarTexto(texto) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(texto);
+    return;
+  }
+  // Alternativa para navegadores sem a API de área de transferência (ou fora de HTTPS)
+  const campo = document.createElement('textarea');
+  campo.value = texto;
+  campo.setAttribute('readonly', '');
+  campo.style.position = 'fixed';
+  campo.style.opacity = '0';
+  document.body.appendChild(campo);
+  campo.select();
+  const ok = document.execCommand('copy');
+  campo.remove();
+  if (!ok) throw new Error('copy failed');
+}
+
+function BotaoCopiarResultado({ resultado }) {
+  const [status, setStatus] = useState('ocioso'); // ocioso | copiado | erro
+  const timer = useRef();
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const percentil = Number(resultado?.desempenho?.percentil_usuario);
+  if (!Number.isFinite(percentil)) return null;
+
+  const texto =
+    `Fiquei no percentil ${Math.floor(percentil)} em Matemática em ${resultado.estado_referencia} ` +
+    `no ENEM ${resultado.ano_referencia} 📊 ${window.location.origin}`;
+
+  async function handleCopiar() {
+    try {
+      await copiarTexto(texto);
+      setStatus('copiado');
+    } catch {
+      setStatus('erro');
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus('ocioso'), 2500);
+  }
+
+  const rotulos = {
+    ocioso: 'Copiar resultado',
+    copiado: 'Copiado!',
+    erro: 'Não foi possível copiar',
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopiar}
+      title={texto}
+      className={`inline-flex shrink-0 items-center gap-2 self-start rounded-lg border px-4 py-2 text-sm font-semibold transition-colors sm:self-auto ${
+        status === 'copiado'
+          ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+          : 'border-ink-300 bg-white text-ink-700 hover:border-brand-500 hover:text-brand-700 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200 dark:hover:text-brand-300'
+      }`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {status === 'copiado' ? (
+          <path d="M5 12l5 5L20 7" />
+        ) : (
+          <>
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          </>
+        )}
+      </svg>
+      <span aria-live="polite">{rotulos[status]}</span>
+    </button>
   );
 }
 
@@ -510,12 +674,15 @@ function Escola() {
 
         {resultado && (
           <>
-            <div>
-              <p className="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400">ANÁLISE CONCLUÍDA</p>
-              <h2 className="mt-1 font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">Resultados da consulta</h2>
-              <p className="text-sm text-ink-500 dark:text-ink-400">
-                Referência: {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
-              </p>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-bold tracking-widest text-emerald-600 dark:text-emerald-400">ANÁLISE CONCLUÍDA</p>
+                <h2 className="mt-1 font-display text-3xl tracking-tight text-ink-900 dark:text-ink-50">Resultados da consulta</h2>
+                <p className="text-sm text-ink-500 dark:text-ink-400">
+                  Referência: {resultado.estado_referencia} · ENEM {resultado.ano_referencia}
+                </p>
+              </div>
+              <BotaoCopiarResultado resultado={resultado} />
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
